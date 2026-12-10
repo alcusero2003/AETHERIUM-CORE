@@ -1,2 +1,8 @@
 plugins { id "java-library" }
-dependencies { api project(":aetherium-api") }
+dependencies {
+    api project(":aetherium-api")
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+}
+tasks.named("test") {
+    useJUnitPlatform()
+}
