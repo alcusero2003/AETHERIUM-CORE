@@ -1,40 +1,38 @@
 # AETHERIUM-CORE
 
-Núcleo modular para AETHERIUM sobre Minecraft 1.21.4.
-
-## Objetivo
-
-Proporcionar contratos estables y servicios compartidos para módulos Paper independientes y un cliente Fabric. Los módulos pueden vivir en repositorios y cuentas GitHub diferentes: la integración se realiza mediante artefactos versionados y contratos, nunca mediante rutas o propietarios de repositorios.
-
-## Arquitectura
-
-- `aetherium-api`: contratos Java públicos, sin dependencias de Paper ni Fabric.
-- `aetherium-protocol`: identificadores y modelos de mensajes compartidos.
-- `aetherium-core-paper`: implementación del núcleo como plugin Paper.
-- `aetherium-fabric`: puente y presentación del lado cliente Fabric.
-- `docs/`: arquitectura, contratos, protocolo, dependencias y compatibilidad.
+Base modular para la plataforma AETHERIUM.
 
 ## Plataforma objetivo
+- Minecraft Java 1.21.4
+- Java 21
+- Plugin Paper para el servidor
+- Mod puente Fabric exclusivo del cliente
+- Sin dependencia obligatoria de GeckoLib ni bibliotecas visuales
 
-- Minecraft: 1.21.4
-- Java: 21
-- Servidor: Paper 1.21.4
-- Cliente: Fabric para Minecraft 1.21.4
+## Módulos
+| Módulo | Función |
+| --- | --- |
+| `aetherium-api` | Contratos neutrales a la plataforma |
+| `aetherium-protocol` | Versión y envoltura de paquetes compartida |
+| `aetherium-core-paper` | Plugin Paper y extremo de transporte del servidor |
+| `aetherium-fabric` | Mod Fabric y extremo de transporte del cliente |
 
-Las versiones exactas de Gradle, Paper API, Fabric Loader, Fabric API y mappings se fijarán en los archivos de compilación y se verificarán en CI antes de publicar una versión.
+## Compilación
+Requiere JDK 21 y Gradle 8.12.1.
 
-## Principios
+```bash
+gradle build
+```
 
-1. El servidor es la autoridad sobre el estado del juego.
-2. El cliente presenta información y envía solicitudes; no concede recompensas ni modifica datos oficiales.
-3. La API pública no expone clases internas de Paper ni de Fabric.
-4. Los módulos declaran dependencias por identificador y rango de versiones.
-5. Las integraciones opcionales no deben impedir que el Core arranque.
-6. Ningún módulo requiere conocer la cuenta o URL GitHub de otro módulo.
-7. El resource pack es un artefacto independiente y no contiene lógica del servidor.
+Los JAR se generan en `build/libs/` dentro de cada módulo:
+- `aetherium-core-paper/build/libs/`: plugin para Paper.
+- `aetherium-fabric/build/libs/`: mod cliente Fabric.
+- `aetherium-api/build/libs/`: biblioteca API.
+- `aetherium-protocol/build/libs/`: biblioteca de protocolo.
 
-## Estado
+GitHub Actions ejecuta la misma compilación en cada push y pull request hacia `main`.
 
-Etapa de diseño de contratos. No hay todavía una versión compilada ni publicada.
+## Estado de implementación
+Esta es la primera estructura compilable. El plugin Paper registra un canal de mensajes con control de tamaño y el mod Fabric se inicializa en el cliente. El handshake, los codificadores de paquetes, el registro de módulos y la publicación Maven todavía no están implementados.
 
-Consulta `docs/` antes de integrar módulos externos.
+Consulta [arquitectura](docs/ARCHITECTURE.md), [contratos API](docs/API-CONTRACTS.md), [protocolo](docs/NETWORK-PROTOCOL.md), [dependencias](docs/MODULE-DEPENDENCIES.md) y [compatibilidad](docs/COMPATIBILITY.md).
