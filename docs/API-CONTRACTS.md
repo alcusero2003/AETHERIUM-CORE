@@ -28,16 +28,16 @@ Se admiten:
 
 En esta primera implementación no se admiten prereleases, metadatos de build, versiones parciales ni expresiones OR.
 
-## 4. Servicios públicos propuestos
+## 4. Servicios y contratos
 
-- ModuleRegistry: consultar módulos y su estado.
+- `ModuleRegistry` está implementado para registrar/desregistrar módulos, validar dependencias, activar/desactivar y consultar estados.
 - EventBus: publicar y suscribirse a eventos tipados.
 - PlayerService: consultar identidad y snapshots autorizados.
 - NetworkService: registrar handlers y enviar mensajes permitidos.
 - ConfigService: leer configuración tipada y validada.
 - DiagnosticsService: registrar estado, advertencias y errores.
 
-Estos servicios son propuestas, no todos están implementados todavía. No exponer objetos Bukkit, Paper, Fabric o Minecraft en firmas neutrales de API.
+`EventBus`, `PlayerService`, `NetworkService`, `ConfigService` y `DiagnosticsService` siguen siendo propuestas; no están implementados todavía. No exponer objetos Bukkit, Paper, Fabric o Minecraft en firmas neutrales de API.
 
 ## 5. Jugador
 
