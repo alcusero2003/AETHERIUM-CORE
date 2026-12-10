@@ -1,5 +1,3 @@
-plugins { id "java-library" apply false }
-
 allprojects {
     group = providers.gradleProperty("maven_group").getOrElse("io.aetherium")
     version = providers.gradleProperty("mod_version").getOrElse("0.1.0")
