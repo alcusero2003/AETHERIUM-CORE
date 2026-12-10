@@ -73,4 +73,28 @@ class ModuleManagerTest {
         manager.register(module("economy", List.of(), events));
         assertThrows(IllegalArgumentException.class, () -> manager.register(module("economy", List.of(), events)));
     }
+
+    @Test
+    void rollsBackPreviouslyEnabledModulesWhenStartupFails() {
+        List<String> events = new ArrayList<>();
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, LOGGER);
+        manager.register(module("base", List.of(), events));
+
+        ModuleDescriptor failingDescriptor = new ModuleDescriptor(
+                "fails", "0.1.0", ModulePlatform.SHARED, "0.1.0",
+                List.of(new ModuleDependency("base", "*", false)));
+        manager.register(new AetheriumModule() {
+            @Override public ModuleDescriptor descriptor() { return failingDescriptor; }
+            @Override public void onEnable(ModuleContext context) {
+                events.add("+fails");
+                throw new IllegalStateException("simulated startup failure");
+            }
+            @Override public void onDisable(ModuleContext context) { events.add("-fails"); }
+        });
+
+        assertThrows(IllegalStateException.class, manager::enableAll);
+        assertEquals(List.of("+base", "+fails", "-base"), events);
+        assertEquals(ModuleState.DISABLED, manager.stateOf("base"));
+        assertEquals(ModuleState.FAILED, manager.stateOf("fails"));
+    }
 }
