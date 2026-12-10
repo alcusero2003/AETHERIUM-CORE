@@ -20,7 +20,7 @@ No se seleccionó todavía un proveedor definitivo. La elección debe permitir c
 - Paper API 1.21.4, como dependencia de compilación proporcionada por el servidor.
 - Java 21.
 - API y protocolo AETHERIUM.
-- Un plugin de módulo debe declarar `depend: [AetheriumCore]` en su `plugin.yml`, compilar contra el contrato publicado y obtener `ModuleManager` desde `ServicesManager` (o desde `AetheriumCorePlugin#getModuleManager()`).
+- Un plugin de módulo debe declarar `depend: [AetheriumCore]` en su `plugin.yml`, compilar contra el contrato publicado y obtener `ModuleRegistry` desde `ServicesManager` (o desde `AetheriumCorePlugin#getModuleRegistry()`).
 
 ### Fabric
 - Fabric Loader compatible con Minecraft 1.21.4.
@@ -73,7 +73,7 @@ Al validar un módulo, el gestor comprueba plataforma, Core API, versiones de de
 
 ## 8. Registro y ciclo de vida
 
-`aetherium-api` proporciona `ModuleManager`, que:
+`aetherium-api` proporciona `ModuleRegistry`, que:
 - registra módulos por ID único, incluidos IDs con namespace como `aetherium:economy`;
 - permite registro incremental sin volver a activar módulos que ya están activos;
 - calcula orden topológico, rechaza ciclos y deshabilita en orden inverso;
@@ -81,7 +81,7 @@ Al validar un módulo, el gestor comprueba plataforma, Core API, versiones de de
 - permite desregistrar un módulo activo, deshabilitándolo primero y bloqueando la operación si otro módulo todavía depende de él.
 
 Los adaptadores iniciales están conectados:
-- Paper crea el gestor y lo expone mediante `AetheriumCorePlugin#getModuleManager()`.
-- Fabric cliente crea el gestor y lo expone mediante `AetheriumFabricClient#getModuleManager()` y `registerModule(...)`; al cerrar el cliente, deshabilita los módulos activos.
+- Paper crea el gestor y lo expone mediante `AetheriumCorePlugin#getModuleRegistry()`.
+- Fabric cliente crea el gestor y lo expone mediante `AetheriumFabricClient#getModuleRegistry()` y `registerModule(...)`; al cerrar el cliente, deshabilita los módulos activos.
 
 El registro es explícito y requiere dependencia dura del Core. No se escanean directorios ni se cargan JAR externos dinámicamente. La publicación Maven de la API/protocolo y las pruebas con módulos externos se harán en una etapa posterior.
