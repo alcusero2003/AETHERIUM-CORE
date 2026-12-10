@@ -148,4 +148,22 @@ class ModuleManagerTest {
         manager.disableAll();
         assertEquals(List.of("+base", "+addon", "-addon", "-base"), events);
     }
+
+    @Test
+    void unregistersModulesInDependencySafeOrder() {
+        List<String> events = new ArrayList<>();
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
+        AetheriumModule base = module("base", List.of(), events);
+        AetheriumModule addon = module("addon", List.of(new ModuleDependency("base", "*", false)), events);
+        manager.register(base);
+        manager.register(addon);
+        manager.enableAll();
+
+        assertThrows(IllegalStateException.class, () -> manager.unregister(base));
+        manager.unregister(addon);
+        manager.unregister(base);
+
+        assertEquals(List.of("+base", "+addon", "-addon", "-base"), events);
+        assertThrows(IllegalArgumentException.class, () -> manager.stateOf("base"));
+    }
 }
