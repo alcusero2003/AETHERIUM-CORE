@@ -18,7 +18,7 @@ public record ModuleDescriptor(
         Objects.requireNonNull(requiredCoreApi, "requiredCoreApi");
         dependencies = List.copyOf(Objects.requireNonNull(dependencies, "dependencies"));
 
-        if (!id.matches("[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*")) {
+        if (!id.matches("[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*(?::[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*)?")) {
             throw new IllegalArgumentException("Invalid module id: " + id);
         }
         SemanticVersion.parse(version);
