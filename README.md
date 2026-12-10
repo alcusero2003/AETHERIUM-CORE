@@ -9,7 +9,7 @@ Base modular para la plataforma AETHERIUM.
 - Mod puente Fabric exclusivo del cliente
 - Sin dependencia obligatoria de GeckoLib ni bibliotecas visuales
 
-## Módulos
+## Módulos internos del Core
 | Módulo | Función |
 | --- | --- |
 | `aetherium-api` | Contratos neutrales, registro y ciclo de vida de módulos |
@@ -17,18 +17,22 @@ Base modular para la plataforma AETHERIUM.
 | `aetherium-core-paper` | Plugin Paper y extremo de transporte del servidor |
 | `aetherium-fabric` | Mod Fabric y extremo de transporte del cliente |
 
-## Compilación
+Estos cuatro proyectos son las piezas internas del Core, no los futuros plugins de juego. Economía, Razas, Clases, Forja, NPCs y los demás sistemas todavía no están creados.
+
+## Compilación y verificación
 Requiere JDK 21 y Gradle 8.12.1.
 
 ```bash
-gradle build
+gradle build verifyDistributables --no-daemon
 ```
 
-GitHub Actions ejecuta compilación y pruebas automatizadas en cada push y pull request hacia `main`.
+GitHub Actions compila, ejecuta pruebas y comprueba que las bibliotecas compartidas estén incluidas en los JAR distribuibles de Paper y Fabric.
 
 ## Estado de implementación
-- Implementados: estructura multi-módulo, handshake inicial Paper-Fabric, codec binario acotado, gestor API de módulos y pruebas unitarias para codec y ciclo de vida.
-- Pendiente: integración del gestor con el arranque real de Paper/Fabric, negociación ampliada de capacidades, pruebas de conexión en servidor real y publicación Maven pública.
+- Implementados: estructura multi-módulo, handshake inicial Paper-Fabric, codec binario acotado, gestor API de módulos, rollback de arranque y evaluación de rangos SemVer.
+- Verificado por CI: contenido interno de los JAR Paper y Fabric.
+- Pendiente: integración del gestor con el arranque real de Paper/Fabric, negociación ampliada de capacidades, pruebas de conexión en servidor/cliente reales y publicación Maven pública.
+- No se han creado aún módulos de juego independientes.
 - Las pruebas de CI no sustituyen una prueba dentro de un servidor Minecraft real.
 
 Consulta [arquitectura](docs/ARCHITECTURE.md), [contratos API](docs/API-CONTRACTS.md), [protocolo](docs/NETWORK-PROTOCOL.md), [dependencias](docs/MODULE-DEPENDENCIES.md) y [compatibilidad](docs/COMPATIBILITY.md).
