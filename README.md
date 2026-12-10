@@ -12,8 +12,8 @@ Base modular para la plataforma AETHERIUM.
 ## Módulos
 | Módulo | Función |
 | --- | --- |
-| `aetherium-api` | Contratos neutrales a la plataforma |
-| `aetherium-protocol` | Versión y envoltura de paquetes compartida |
+| `aetherium-api` | Contratos neutrales, registro y ciclo de vida de módulos |
+| `aetherium-protocol` | Versión, envoltura y validación de paquetes compartidos |
 | `aetherium-core-paper` | Plugin Paper y extremo de transporte del servidor |
 | `aetherium-fabric` | Mod Fabric y extremo de transporte del cliente |
 
@@ -24,15 +24,11 @@ Requiere JDK 21 y Gradle 8.12.1.
 gradle build
 ```
 
-Los JAR se generan en `build/libs/` dentro de cada módulo:
-- `aetherium-core-paper/build/libs/`: plugin para Paper.
-- `aetherium-fabric/build/libs/`: mod cliente Fabric.
-- `aetherium-api/build/libs/`: biblioteca API.
-- `aetherium-protocol/build/libs/`: biblioteca de protocolo.
-
-GitHub Actions ejecuta la misma compilación en cada push y pull request hacia `main`.
+GitHub Actions ejecuta compilación y pruebas automatizadas en cada push y pull request hacia `main`.
 
 ## Estado de implementación
-Esta es la primera estructura compilable. El plugin Paper registra un canal de mensajes con control de tamaño y el mod Fabric se inicializa en el cliente. El handshake, los codificadores de paquetes, el registro de módulos y la publicación Maven todavía no están implementados.
+- Implementados: estructura multi-módulo, handshake inicial Paper-Fabric, codec binario acotado, gestor API de módulos y pruebas unitarias para codec y ciclo de vida.
+- Pendiente: integración del gestor con el arranque real de Paper/Fabric, negociación ampliada de capacidades, pruebas de conexión en servidor real y publicación Maven pública.
+- Las pruebas de CI no sustituyen una prueba dentro de un servidor Minecraft real.
 
 Consulta [arquitectura](docs/ARCHITECTURE.md), [contratos API](docs/API-CONTRACTS.md), [protocolo](docs/NETWORK-PROTOCOL.md), [dependencias](docs/MODULE-DEPENDENCIES.md) y [compatibilidad](docs/COMPATIBILITY.md).
