@@ -1,10 +1,14 @@
 package io.aetherium.core.fabric;
 
+import io.aetherium.api.AetheriumModule;
+import io.aetherium.api.ModuleManager;
+import io.aetherium.api.ModulePlatform;
 import io.aetherium.protocol.PacketEnvelope;
 import io.aetherium.protocol.PacketEnvelopeCodec;
 import io.aetherium.protocol.PacketType;
 import io.aetherium.protocol.ProtocolVersion;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -12,14 +16,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.logging.Level;
 
 public final class AetheriumFabricClient implements ClientModInitializer {
     public static final String MOD_ID = "aetherium";
     private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static volatile boolean serverHandshakeComplete;
+    private static volatile ModuleManager moduleManager;
 
     @Override
     public void onInitializeClient() {
+        moduleManager = new ModuleManager(
+                ModulePlatform.FABRIC,
+                "0.1.0",
+                java.util.logging.Logger.getLogger("AETHERIUM-Fabric"));
+        moduleManager.enableAll();
+
         PayloadTypeRegistry.playC2S().register(BridgePayload.ID, BridgePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BridgePayload.ID, BridgePayload.CODEC);
 
@@ -51,7 +63,32 @@ public final class AetheriumFabricClient implements ClientModInitializer {
         });
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> serverHandshakeComplete = false);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            ModuleManager manager = moduleManager;
+            if (manager != null) manager.disableAll();
+        });
         LOGGER.info("AETHERIUM client bridge initialized.");
+    }
+
+    /** Access the registry from a Fabric client mod that depends on AETHERIUM Core. */
+    public static ModuleManager getModuleManager() {
+        ModuleManager manager = moduleManager;
+        if (manager == null) {
+            throw new IllegalStateException("AETHERIUM Fabric module manager is not initialized");
+        }
+        return manager;
+    }
+
+    /** Register and activate a module from a dependent Fabric client mod. */
+    public static void registerModule(AetheriumModule module) {
+        ModuleManager manager = getModuleManager();
+        manager.register(module);
+        manager.enableAll();
+    }
+
+    /** Unregister a module when its owning integration is shut down. */
+    public static void unregisterModule(AetheriumModule module) {
+        getModuleManager().unregister(module);
     }
 
     public static boolean isServerHandshakeComplete() {
