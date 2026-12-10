@@ -1,43 +1,53 @@
 # Protocolo de red Paper–Fabric
 
-Estado: diseño inicial; los payload IDs y esquemas se congelarán antes de la primera versión interoperable.
+Estado: handshake mínimo implementado; los mensajes de aplicación siguen pendientes.
 
 ## 1. Transporte
 
-Para Paper se utilizarán los mecanismos de plugin messaging compatibles con la versión objetivo. El transporte de Paper viaja asociado a la conexión de un jugador; no es un bus entre servidores.
+- Paper registra el canal de plugin messaging `aetherium:main`.
+- Fabric 1.21.4 registra un Custom Payload de juego con el mismo identificador.
+- El canal viaja asociado a la conexión de cada jugador; no es un bus entre servidores.
+- El transporte solo envuelve bytes. El formato compartido vive en `aetherium-protocol`.
 
-En Fabric se utilizará el sistema de Custom Payloads de la versión objetivo.
+## 2. Sobre binario
 
-El módulo de protocolo define los identificadores y esquemas sin depender de las APIs de transporte.
+Cada mensaje utiliza el mismo sobre binario:
 
-## 2. Handshake
+| Campo | Tamaño | Descripción |
+| --- | ---: | --- |
+| Magic | 4 bytes | ASCII `AETH` |
+| Major | 1 byte | Versión mayor del protocolo |
+| Minor | 1 byte | Versión menor del protocolo |
+| Type | 1 byte | Identificador estable del mensaje |
+| Length | 4 bytes | Longitud del payload |
+| Payload | variable | Datos específicos del mensaje |
 
-Flujo:
-1. Cliente anuncia protocolo y versión del mod.
-2. Servidor responde con versión de protocolo admitida, capacidades y versión del Core.
-3. Si hay incompatibilidad obligatoria, el servidor rechaza las funciones AETHERIUM incompatibles y devuelve un motivo legible.
-4. Solo después se habilitan los mensajes de aplicación.
+Límite actual del payload: 16 KiB. Se rechazan tamaños inconsistentes, cabeceras inválidas y tipos desconocidos.
 
-## 3. Mensajes iniciales propuestos
+## 3. Handshake implementado
 
-- `aetherium:hello`: anuncio inicial del cliente.
-- `aetherium:handshake`: negociación de versión/capacidades.
-- `aetherium:player_snapshot`: estado visible autorizado para el jugador.
-- `aetherium:ui_action`: solicitud de acción de interfaz.
-- `aetherium:sync_response`: respuesta del servidor.
+1. Al entrar al mundo, Fabric envía `HELLO` con protocolo 1.0.
+2. Paper valida cabecera, tamaño, tipo y versión mayor.
+3. Paper limita la frecuencia de HELLO por jugador y responde `HANDSHAKE`.
+4. Fabric marca la conexión como compatible al recibir una respuesta válida.
+5. Al desconectarse, Fabric borra el estado del handshake.
 
-Los nombres son provisionales hasta que se fijen los codecs y registros exactos para Fabric 1.21.4.
+El handshake confirma compatibilidad básica del protocolo; todavía no autentica módulos externos ni negocia capacidades.
 
-## 4. Reglas obligatorias
+## 4. Tipos reservados
 
-- Cada mensaje lleva versión de protocolo.
-- Validar tamaño máximo, campos obligatorios y valores permitidos.
-- Rechazar mensajes desconocidos o malformados de forma segura.
+- `HELLO` (1): anuncio inicial del cliente.
+- `HANDSHAKE` (2): respuesta del servidor.
+- `PLAYER_SNAPSHOT` (3): reservado para estado visible autorizado.
+- `UI_ACTION` (4): reservado para solicitudes de interfaz.
+- `SYNC_RESPONSE` (5): reservado para respuestas de sincronización.
+
+Los tipos 3–5 no están habilitados todavía.
+
+## 5. Reglas de seguridad
+
+- El servidor es la autoridad sobre dinero, inventario, progreso y recompensas.
+- Rechazar mensajes desconocidos, malformados o fuera de límite.
 - Aplicar límites de frecuencia a solicitudes del cliente.
-- El servidor comprueba permisos, estado, distancia y requisitos de cada acción.
-- El cliente no puede declarar como verdadero dinero, inventario, progreso o recompensas.
+- Cada acción futura debe validar permisos, estado, distancia y requisitos en Paper.
 - No enviar secretos ni datos de otros jugadores que el destinatario no deba conocer.
-
-## 5. Compatibilidad
-
-La compatibilidad se negocia explícitamente. No asumir que una versión del mod funciona solo porque Minecraft coincide.
