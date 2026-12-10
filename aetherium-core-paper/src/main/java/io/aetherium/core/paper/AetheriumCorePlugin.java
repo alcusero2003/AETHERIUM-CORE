@@ -56,10 +56,11 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
         }
 
         long now = System.nanoTime();
-        Long previous = lastHelloAt.put(player.getUniqueId(), now);
+        Long previous = lastHelloAt.get(player.getUniqueId());
         if (previous != null && now - previous < HELLO_COOLDOWN_NANOS) {
             return;
         }
+        lastHelloAt.put(player.getUniqueId(), now);
 
         try {
             byte[] response = PacketEnvelopeCodec.encode(
