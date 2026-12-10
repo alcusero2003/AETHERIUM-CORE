@@ -1,6 +1,7 @@
 package io.aetherium.core.paper;
 
 import io.aetherium.api.ModuleManager;
+import io.aetherium.api.ModuleRegistry;
 import io.aetherium.api.ModulePlatform;
 import io.aetherium.protocol.PacketEnvelope;
 import io.aetherium.protocol.PacketEnvelopeCodec;
@@ -29,7 +30,7 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
     public void onEnable() {
         moduleManager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", getLogger());
         getServer().getServicesManager().register(
-                ModuleManager.class, moduleManager, this, ServicePriority.Normal);
+                ModuleRegistry.class, moduleManager, this, ServicePriority.Normal);
         moduleManager.enableAll();
 
         getServer().getPluginManager().registerEvents(this, this);
@@ -43,7 +44,7 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
     public void onDisable() {
         if (moduleManager != null) {
             moduleManager.disableAll();
-            getServer().getServicesManager().unregister(ModuleManager.class, moduleManager);
+            getServer().getServicesManager().unregister(ModuleRegistry.class, moduleManager);
         }
         getServer().getMessenger().unregisterIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
@@ -55,7 +56,7 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
      * Entry point for trusted Paper module plugins that declare AetheriumCore
      * as a hard dependency. Register the module and call enableAll() afterwards.
      */
-    public ModuleManager getModuleManager() {
+    public ModuleRegistry getModuleManager() {
         if (moduleManager == null) {
             throw new IllegalStateException("AETHERIUM Core module manager is not initialized");
         }
