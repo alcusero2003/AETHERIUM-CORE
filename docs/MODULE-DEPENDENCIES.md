@@ -20,7 +20,7 @@ No se seleccionó todavía un proveedor definitivo. La elección debe permitir c
 - Paper API 1.21.4, como dependencia de compilación proporcionada por el servidor.
 - Java 21.
 - API y protocolo AETHERIUM.
-- Un plugin de módulo debe declarar `depend: [AetheriumCore]` en su `plugin.yml`, compilar contra el contrato publicado y registrar su instancia mediante `AetheriumCorePlugin#getModuleManager()`.
+- Un plugin de módulo debe declarar `depend: [AetheriumCore]` en su `plugin.yml`, compilar contra el contrato publicado y obtener `ModuleManager` desde `ServicesManager` (o desde `AetheriumCorePlugin#getModuleManager()`).
 
 ### Fabric
 - Fabric Loader compatible con Minecraft 1.21.4.
