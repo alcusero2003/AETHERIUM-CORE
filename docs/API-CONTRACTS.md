@@ -1,25 +1,34 @@
 # Contratos de API
 
-Estado: propuesta inicial para revisión antes de congelar la API 0.1.
+Estado: primera implementación interna en revisión; todavía no se ha congelado una API pública 0.1.
 
 ## 1. Identificadores
 
-Los IDs usan minúsculas, namespace y guiones: `aetherium:economy`, `aetherium:race`. No usar nombres de repositorios como identidad de módulo.
+Los IDs aceptan minúsculas, números y separadores `.`, `_`, `-`, con namespace opcional: `aetherium:economy`, `aetherium:race`. El namespace identifica el ecosistema del módulo; no debe usarse el nombre del repositorio como identidad técnica.
 
-## 2. Descriptor de módulo
+## 2. Descriptor implementado
 
-Cada módulo declara:
+Cada módulo declara en `ModuleDescriptor`:
 - `id`: identificador único.
-- `version`: versión SemVer.
-- `platform`: PAPER, FABRIC o COMMON.
-- `coreApi`: rango compatible de API.
-- `minecraft`: rango o versión compatible.
-- `dependencies.required`: módulos obligatorios y rangos.
-- `dependencies.optional`: integraciones opcionales y rangos.
+- `version`: SemVer estricto `MAJOR.MINOR.PATCH`.
+- `platform`: PAPER, FABRIC o SHARED.
+- `requiredCoreApi`: rango compatible de API.
+- `dependencies`: lista de `ModuleDependency` con ID, rango de versión y marca opcional.
 
-Un módulo con dependencia obligatoria ausente o incompatible no se habilita.
+El gestor evalúa los rangos de versión antes de habilitar. Una dependencia obligatoria ausente o una dependencia presente con versión incompatible impide la validación.
 
-## 3. Servicios públicos propuestos
+## 3. Rangos de versión
+
+Se admiten:
+- `*`: cualquier versión.
+- `1.2.3`: versión exacta.
+- `>=1.2.0 <2.0.0`: intersección de comparadores.
+- `^1.2.3`: compatible dentro de la versión mayor.
+- `~1.2.3`: compatible dentro de la versión menor.
+
+En esta primera implementación no se admiten prereleases, metadatos de build, versiones parciales ni expresiones OR.
+
+## 4. Servicios públicos propuestos
 
 - ModuleRegistry: consultar módulos y su estado.
 - EventBus: publicar y suscribirse a eventos tipados.
@@ -28,15 +37,15 @@ Un módulo con dependencia obligatoria ausente o incompatible no se habilita.
 - ConfigService: leer configuración tipada y validada.
 - DiagnosticsService: registrar estado, advertencias y errores.
 
-Los contratos concretos se implementarán en `aetherium-api`. No exponer objetos Bukkit, Paper, Fabric o Minecraft en sus firmas.
+Estos servicios son propuestas, no todos están implementados todavía. No exponer objetos Bukkit, Paper, Fabric o Minecraft en firmas neutrales de API.
 
-## 4. Jugador
+## 5. Jugador
 
 La identidad estable es UUID. Los datos opcionales (raza, clase, clan, divinidad) pueden no existir.
 
 El API común no debe asumir que todo jugador tiene nivel, raza o clase. Los módulos propietarios de esos datos serán responsables de sus servicios y eventos.
 
-## 5. Eventos
+## 6. Eventos
 
 Eventos iniciales previstos:
 - PlayerConnectedEvent
@@ -47,7 +56,7 @@ Eventos iniciales previstos:
 
 Los eventos de economía, raza, clase y progreso serán definidos por sus respectivos módulos, no por el Core.
 
-## 6. Seguridad
+## 7. Seguridad
 
 - Las operaciones que cambian estado se ejecutan en el servidor.
 - Los consumidores no reciben referencias mutables a datos internos.
