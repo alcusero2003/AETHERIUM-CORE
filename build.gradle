@@ -1,0 +1,23 @@
+plugins { id "java-library" apply false }
+
+allprojects {
+    group = providers.gradleProperty("maven_group").getOrElse("io.aetherium")
+    version = providers.gradleProperty("mod_version").getOrElse("0.1.0")
+    repositories {
+        mavenCentral()
+        maven { name = "Paper"; url = uri("https://repo.papermc.io/repository/maven-public/") }
+        maven { name = "Fabric"; url = uri("https://maven.fabricmc.net/") }
+    }
+}
+subprojects {
+    plugins.withId("java") {
+        java {
+            toolchain { languageVersion = JavaLanguageVersion.of(21) }
+            withSourcesJar()
+        }
+        tasks.withType(JavaCompile).configureEach {
+            options.encoding = "UTF-8"
+            options.release = 21
+        }
+    }
+}
