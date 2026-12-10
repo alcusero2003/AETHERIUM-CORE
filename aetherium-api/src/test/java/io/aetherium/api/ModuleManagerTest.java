@@ -93,9 +93,11 @@ class ModuleManagerTest {
         });
 
         assertThrows(IllegalStateException.class, manager::enableAll);
-        assertEquals(List.of("+base", "+fails", "-base"), events);
+        assertEquals(List.of("+base", "+fails", "-fails", "-base"), events);
         assertEquals(ModuleState.DISABLED, manager.stateOf("base"));
         assertEquals(ModuleState.FAILED, manager.stateOf("fails"));
+        assertThrows(IllegalStateException.class, manager::enableAll);
+        assertEquals(List.of("+base", "+fails", "-fails", "-base"), events);
     }
 
     @Test
