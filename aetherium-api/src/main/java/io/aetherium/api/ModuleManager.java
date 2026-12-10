@@ -147,6 +147,46 @@ public final class ModuleManager {
         }
     }
 
+
+    /**
+     * Unregisters a module provider. Active modules are disabled first.
+     * A module cannot be removed while another registered module depends on it.
+     */
+    public synchronized void unregister(AetheriumModule module) {
+        Objects.requireNonNull(module, "module");
+        ModuleDescriptor descriptor = Objects.requireNonNull(module.descriptor(), "module descriptor");
+        String id = descriptor.id();
+        if (modules.get(id) != module) {
+            throw new IllegalArgumentException("Module instance is not registered: " + id);
+        }
+
+        for (AetheriumModule candidate : modules.values()) {
+            if (candidate == module) continue;
+            boolean requiredByAnother = candidate.descriptor().dependencies().stream()
+                    .anyMatch(dependency -> dependency.id().equals(id));
+            if (requiredByAnother) {
+                throw new IllegalStateException("Cannot unregister " + id + "; module " +
+                        candidate.descriptor().id() + " still declares it as a dependency");
+            }
+        }
+
+        if (states.get(id) == ModuleState.ENABLED) {
+            try {
+                module.onDisable(context);
+                context.logger().info("Disabled AETHERIUM module " + id);
+            } catch (RuntimeException failure) {
+                states.put(id, ModuleState.FAILED);
+                throw new IllegalStateException("Could not disable module before unregistering: " + id, failure);
+            }
+        }
+
+        modules.remove(id);
+        states.remove(id);
+        enableOrder = enableOrder.stream()
+                .filter(registered -> !registered.descriptor().id().equals(id))
+                .toList();
+    }
+
     public synchronized ModuleState stateOf(String moduleId) {
         ModuleState state = states.get(moduleId);
         if (state == null) throw new IllegalArgumentException("Unknown AETHERIUM module: " + moduleId);
