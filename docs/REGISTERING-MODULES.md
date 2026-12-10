@@ -28,11 +28,11 @@ Ejemplo de integración:
 
 ```java
 public final class EconomyPlugin extends JavaPlugin implements AetheriumModule {
-    private ModuleManager manager;
+    private ModuleRegistry manager;
 
     @Override
     public void onEnable() {
-        manager = getServer().getServicesManager().load(ModuleManager.class);
+        manager = getServer().getServicesManager().load(ModuleRegistry.class);
         if (manager == null) {
             throw new IllegalStateException("AetheriumCore module service is unavailable");
         }
