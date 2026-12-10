@@ -36,4 +36,4 @@ GitHub Actions compila, ejecuta pruebas y comprueba que las bibliotecas comparti
 - No se han creado aún módulos de juego independientes.
 - Las pruebas de CI no sustituyen una prueba dentro de un servidor Minecraft real.
 
-Consulta [arquitectura](docs/ARCHITECTURE.md), [contratos API](docs/API-CONTRACTS.md), [protocolo](docs/NETWORK-PROTOCOL.md), [dependencias](docs/MODULE-DEPENDENCIES.md) y [compatibilidad](docs/COMPATIBILITY.md).
+Consulta [arquitectura](docs/ARCHITECTURE.md), [contratos API](docs/API-CONTRACTS.md), [registro de módulos externos](docs/REGISTERING-MODULES.md), [protocolo](docs/NETWORK-PROTOCOL.md), [dependencias](docs/MODULE-DEPENDENCIES.md) y [compatibilidad](docs/COMPATIBILITY.md).
