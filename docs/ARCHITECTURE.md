@@ -6,7 +6,7 @@
 Contiene interfaces, identificadores, eventos y DTOs Java neutrales. No importa Bukkit, Paper, Fabric Loader ni Minecraft internals.
 
 ### Implementación Paper
-Plugin que implementa los servicios, gestiona el ciclo de vida de módulos, valida operaciones y mantiene la autoridad del estado del juego.
+Plugin que implementa el transporte y, cuando se complete la integración, coordinará el ciclo de vida de módulos. El servidor conserva la autoridad del estado del juego.
 
 ### Protocolo
 Define identificadores de mensajes, versión del protocolo, límites y modelos de intercambio. No contiene lógica de juego.
@@ -15,33 +15,33 @@ Define identificadores de mensajes, versión del protocolo, límites y modelos d
 Gestiona el handshake, decodifica snapshots autorizados y presenta HUD/pantallas. Toda acción sensible vuelve al servidor para validación.
 
 ### Resource pack
-Proyecto separado. Contiene texturas, modelos, sonidos y recursos; no implementa reglas ni autoridad de juego.
+Proyecto separado. Contiene texturas, modelos, sonidos y recursos; no implementa reglas ni autoridad de juego. Todavía no forma parte de los repositorios creados en esta etapa.
 
 ## 2. Dependencias permitidas
 
 - `aetherium-api` no depende de plataformas.
-- `aetherium-protocol` no depende de Paper ni Fabric.
+- `aetherium-protocol` depende de API, no de Paper ni Fabric.
 - `aetherium-core-paper` depende de API y protocolo, además de Paper API.
-- `aetherium-fabric` depende de protocolo, Fabric Loader y Fabric API.
-- Los módulos externos dependen de la API publicada, no de clases internas del Core.
+- `aetherium-fabric` depende de API/protocolo y de Fabric Loader/Fabric API.
+- Los futuros módulos externos dependerán de la API publicada, no de clases internas del Core.
 
 ## 3. Ciclo de vida de módulos
 
-Estados previstos: DISCOVERED, VALIDATED, ENABLED, DISABLED y FAILED.
+Estados: DISCOVERED, VALIDATED, ENABLED, DISABLED y FAILED.
 
-Secuencia:
-1. Descubrir descriptor.
-2. Validar identificador, versión y plataforma.
-3. Comprobar dependencias obligatorias y rangos compatibles.
-4. Resolver orden de inicialización.
-5. Inicializar y habilitar.
-6. Si falla un módulo opcional, aislarlo y registrar el error.
-7. Al apagar, deshabilitar en orden inverso.
+Secuencia actual del coordinador API:
+1. El adaptador registra los módulos disponibles.
+2. Validar ID, SemVer, plataforma y rango de Core API.
+3. Comprobar dependencias obligatorias y rangos de versión.
+4. Resolver orden topológico y rechazar ciclos.
+5. Habilitar dependencias antes que los módulos que las consumen.
+6. Si falla un `onEnable`, marcar el módulo que falló como FAILED y deshabilitar en orden inverso los módulos que ya se habían habilitado.
+7. Al apagar normalmente, deshabilitar en orden inverso.
 
-No se promete hot-reload en la primera versión. El ciclo inicial será carga y descarga controlada durante el ciclo de vida del servidor.
+No se promete hot-reload en la primera versión. El gestor no escanea directorios ni carga JAR externos. La integración con los puntos de entrada Paper y Fabric todavía está pendiente.
 
 ## 4. Límites de responsabilidad
 
 El Core no incluirá economía, razas, clases, inventarios personalizados, NPCs, misiones ni forja como sistemas completos. Esos serán módulos independientes.
 
-El Core sí ofrece servicios comunes: registro de módulos, eventos, identidad de jugador, configuración, diagnóstico y transporte de mensajes.
+El Core sí ofrece contratos comunes, registro de módulos, protocolo de transporte y servicios compartidos que se incorporarán de forma gradual y explícita.
