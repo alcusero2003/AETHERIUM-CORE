@@ -30,11 +30,20 @@ No se seleccionó todavía un proveedor definitivo. La elección debe permitir c
 
 Las versiones exactas quedan fijadas en Gradle y deben verificarse por CI; no usar rangos flotantes ni versiones SNAPSHOT para una release.
 
-## 4. Dependencias opcionales
+## 4. Empaquetado de distribución
+
+Los JAR de Paper y Fabric deben poder instalarse sin copiar manualmente las bibliotecas internas del Core:
+- Paper incorpora las dependencias de ejecución AETHERIUM dentro del JAR del plugin.
+- Fabric incorpora API y protocolo como JARs anidados mediante el mecanismo `include` de Loom.
+- Paper API, Minecraft, Fabric Loader y Fabric API no se duplican dentro de los artefactos AETHERIUM.
+
+La compilación CI verifica la construcción. Antes de publicar una release también se inspeccionará el contenido de ambos JAR y se probarán en un servidor/cliente limpio.
+
+## 5. Dependencias opcionales
 
 GeckoLib, Sodium, librerías de modelos, renderizado o UI no forman parte del Core. Un módulo que las necesite debe declararlas y comprobar su presencia de forma aislada.
 
-## 5. Versionado
+## 6. Versionado
 
 SemVer:
 - MAJOR: cambios incompatibles en contratos/protocolo.
@@ -43,7 +52,7 @@ SemVer:
 
 La versión de protocolo se gestiona explícitamente y no se infiere únicamente de la versión del plugin.
 
-## 6. Registro y ciclo de vida
+## 7. Registro y ciclo de vida
 
 `aetherium-api` proporciona `ModuleManager`, un coordinador determinista que:
 - registra módulos por ID único;
