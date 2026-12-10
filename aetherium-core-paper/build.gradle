@@ -2,5 +2,9 @@ plugins { id "java" }
 dependencies {
     implementation project(":aetherium-api")
     implementation project(":aetherium-protocol")
-    compileOnly "io.papermc.paper:paper-api:\u0024{paper_api_version}"
+    compileOnly "io.papermc.paper:paper-api:${paper_api_version}"
+}
+processResources {
+    inputs.property "version", project.version
+    filesMatching("plugin.yml") { expand "version": project.version }
 }
