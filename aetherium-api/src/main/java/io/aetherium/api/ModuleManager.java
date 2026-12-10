@@ -16,7 +16,7 @@ import java.util.logging.Logger;
  * <p>Modules must be registered by the platform adapter. This manager does not
  * scan directories, load external JARs, or grant modules platform privileges.</p>
  */
-public final class ModuleManager {
+public final class ModuleManager implements ModuleRegistry {
     private final ModulePlatform runtimePlatform;
     private final SemanticVersion coreApiVersion;
     private final ModuleContext context;
