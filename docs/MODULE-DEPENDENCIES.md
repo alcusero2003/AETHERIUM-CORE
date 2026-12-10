@@ -2,11 +2,11 @@
 
 ## 1. Regla de independencia
 
-Los módulos pueden residir en cualquier repositorio o cuenta GitHub. La dependencia técnica se resolverá por coordenadas Maven y versión, no por clonar otro repositorio ni por incluir rutas Git.
+Los módulos pueden residir en repositorios o cuentas GitHub independientes. La dependencia técnica se resolverá por coordenadas Maven y versión, no por clonar otro repositorio ni por incluir rutas Git.
 
 Coordenadas propuestas:
-`io.aetherium:aetherium-api:<version>`
-`io.aetherium:aetherium-protocol:<version>`
+- `io.aetherium:aetherium-api:<version>`
+- `io.aetherium:aetherium-protocol:<version>`
 
 ## 2. Publicación
 
@@ -37,7 +37,12 @@ Los JAR de Paper y Fabric deben poder instalarse sin copiar manualmente las bibl
 - Fabric incorpora API y protocolo como JARs anidados mediante el mecanismo `include` de Loom.
 - Paper API, Minecraft, Fabric Loader y Fabric API no se duplican dentro de los artefactos AETHERIUM.
 
-La compilación CI verifica la construcción. Antes de publicar una release también se inspeccionará el contenido de ambos JAR y se probarán en un servidor/cliente limpio.
+La tarea raíz `verifyDistributables` inspecciona los archivos generados:
+- Paper debe contener las clases compartidas API y protocolo directamente.
+- Fabric debe contener ambas bibliotecas como JARs anidados en `META-INF/jars`.
+- CI ejecuta `gradle build verifyDistributables --no-daemon`.
+
+Esta verificación de archivos ya pasó en GitHub Actions. Todavía falta probar los artefactos en un servidor Paper y un cliente Fabric limpios.
 
 ## 5. Dependencias opcionales
 
@@ -45,21 +50,41 @@ GeckoLib, Sodium, librerías de modelos, renderizado o UI no forman parte del Co
 
 ## 6. Versionado
 
-SemVer:
+SemVer estricto `MAJOR.MINOR.PATCH`, sin prerelease/build metadata en esta primera implementación:
 - MAJOR: cambios incompatibles en contratos/protocolo.
 - MINOR: capacidades compatibles nuevas.
 - PATCH: correcciones compatibles.
 
 La versión de protocolo se gestiona explícitamente y no se infiere únicamente de la versión del plugin.
 
-## 7. Registro y ciclo de vida
+## 7. Rangos de compatibilidad
+
+El API evalúa rangos de versiones de forma determinista:
+- `*`: cualquier versión.
+- `1.2.3`: versión exacta.
+- `>=1.2.0 <2.0.0`: intersección de comparadores.
+- `^1.2.3`: compatible dentro de la versión mayor.
+- `~1.2.3`: compatible dentro de la versión menor.
+
+Los rangos usan versiones numéricas estrictas `major.minor.patch`. No se admiten versiones parciales, ceros iniciales, prereleases ni expresiones OR en esta primera versión.
+
+Al validar un módulo, el gestor comprueba:
+- que su plataforma sea compatible con PAPER, FABRIC o SHARED;
+- que su `requiredCoreApi` acepte la versión de API que ejecuta el Core;
+- que cada dependencia presente satisfaga el rango declarado;
+- que las dependencias obligatorias estén registradas;
+- que no existan ciclos.
+
+Una dependencia opcional ausente se ignora. Si está presente pero su versión no satisface el rango declarado, la validación falla para evitar activar una integración incompatible.
+
+## 8. Registro y ciclo de vida
 
 `aetherium-api` proporciona `ModuleManager`, un coordinador determinista que:
 - registra módulos por ID único;
-- comprueba compatibilidad básica con el runtime PAPER o FABRIC;
-- verifica dependencias obligatorias y permite dependencias opcionales ausentes;
 - calcula un orden topológico para habilitar dependencias antes que sus consumidores;
 - rechaza dependencias circulares;
-- deshabilita en orden inverso y revierte los módulos ya habilitados si falla el arranque.
+- deshabilita en orden inverso;
+- revierte los módulos ya habilitados si falla el arranque;
+- conserva el estado de cada módulo.
 
-En esta primera versión, `versionRange` se conserva como metadato pero todavía no se interpreta. Tampoco se cargan JAR externos dinámicamente. La integración del gestor con los puntos de entrada Paper y Fabric se hará después de validar el contrato en pruebas.
+Los módulos todavía deben ser registrados por el adaptador de plataforma. No se escanean directorios ni se cargan JAR externos dinámicamente. La integración del gestor con los puntos de entrada Paper y Fabric se hará después de validar el contrato en pruebas y definir el mecanismo seguro de distribución.
