@@ -52,7 +52,8 @@ public final class ModuleManager {
         }
         for (AetheriumModule module : ordered) {
             String id = module.descriptor().id();
-            if (states.get(id) != ModuleState.ENABLED) {
+            ModuleState current = states.get(id);
+            if (current != ModuleState.ENABLED && current != ModuleState.FAILED) {
                 states.put(id, ModuleState.VALIDATED);
             }
         }
@@ -115,7 +116,17 @@ public final class ModuleManager {
                 context.logger().info("Enabled AETHERIUM module " + id + " " + module.descriptor().version());
             }
         } catch (RuntimeException failure) {
-            if (starting != null) states.put(starting.descriptor().id(), ModuleState.FAILED);
+            if (starting != null) {
+                String failedId = starting.descriptor().id();
+                states.put(failedId, ModuleState.FAILED);
+                try {
+                    starting.onDisable(context);
+                } catch (RuntimeException cleanupFailure) {
+                    failure.addSuppressed(cleanupFailure);
+                    context.logger().log(Level.SEVERE,
+                            "Cleanup failed for module " + failedId + " after startup failure", cleanupFailure);
+                }
+            }
             Collections.reverse(enabled);
             for (AetheriumModule module : enabled) {
                 try {
