@@ -1,0 +1,6 @@
+plugins { id "java" }
+dependencies {
+    implementation project(":aetherium-api")
+    implementation project(":aetherium-protocol")
+    compileOnly "io.papermc.paper:paper-api:\u0024{paper_api_version}"
+}
