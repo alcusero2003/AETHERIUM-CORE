@@ -29,9 +29,10 @@ gradle build verifyDistributables --no-daemon
 GitHub Actions compila, ejecuta pruebas y comprueba que las bibliotecas compartidas estén incluidas en los JAR distribuibles de Paper y Fabric.
 
 ## Estado de implementación
-- Implementados: estructura multi-módulo, handshake inicial Paper-Fabric, codec binario acotado, gestor API de módulos, rollback de arranque y evaluación de rangos SemVer.
+- Implementados: estructura multi-módulo, handshake inicial Paper-Fabric, codec binario acotado, gestor API con compatibilidad SemVer, registro incremental, rollback y desregistro seguro.
+- Integración inicial: Paper expone el gestor a plugins dependientes; Fabric expone el gestor a mods cliente dependientes.
 - Verificado por CI: contenido interno de los JAR Paper y Fabric.
-- Pendiente: integración del gestor con el arranque real de Paper/Fabric, negociación ampliada de capacidades, pruebas de conexión en servidor/cliente reales y publicación Maven pública.
+- Pendiente: publicación Maven pública, negociación ampliada de capacidades y pruebas de conexión en servidor/cliente reales.
 - No se han creado aún módulos de juego independientes.
 - Las pruebas de CI no sustituyen una prueba dentro de un servidor Minecraft real.
 
