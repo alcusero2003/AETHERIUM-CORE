@@ -97,4 +97,29 @@ class ModuleManagerTest {
         assertEquals(ModuleState.DISABLED, manager.stateOf("base"));
         assertEquals(ModuleState.FAILED, manager.stateOf("fails"));
     }
+
+    @Test
+    void rejectsIncompatibleDependencyVersion() {
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
+        List<String> events = new ArrayList<>();
+        manager.register(module("base", List.of(), events));
+        ModuleDescriptor descriptor = new ModuleDescriptor(
+                "addon", "0.1.0", ModulePlatform.SHARED, "0.1.0",
+                List.of(new ModuleDependency("base", ">=1.0.0 <2.0.0", false)));
+        manager.register(new AetheriumModule() {
+            @Override public ModuleDescriptor descriptor() { return descriptor; }
+        });
+        assertThrows(IllegalStateException.class, manager::validateAndOrder);
+    }
+
+    @Test
+    void rejectsIncompatibleCoreApiVersion() {
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
+        ModuleDescriptor descriptor = new ModuleDescriptor(
+                "future-module", "0.1.0", ModulePlatform.SHARED, ">=1.0.0", List.of());
+        manager.register(new AetheriumModule() {
+            @Override public ModuleDescriptor descriptor() { return descriptor; }
+        });
+        assertThrows(IllegalStateException.class, manager::validateAndOrder);
+    }
 }
