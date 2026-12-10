@@ -1,9 +1,9 @@
 plugins { id "fabric-loom" version "1.9.2" }
 dependencies {
-    minecraft "com.mojang:minecraft:\u0024{minecraft_version}"
-    mappings "net.fabricmc:yarn:\u0024{yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:\u0024{loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:\u0024{fabric_version}"
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     implementation project(":aetherium-api")
     implementation project(":aetherium-protocol")
 }
@@ -15,5 +15,9 @@ loom {
             sourceSet sourceSets.client
         }
     }
+}
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") { expand "version": project.version }
 }
 java { withSourcesJar() }
