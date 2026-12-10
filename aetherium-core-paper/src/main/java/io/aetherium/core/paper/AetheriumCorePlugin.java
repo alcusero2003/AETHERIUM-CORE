@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 
@@ -27,6 +28,8 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
     @Override
     public void onEnable() {
         moduleManager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", getLogger());
+        getServer().getServicesManager().register(
+                ModuleManager.class, moduleManager, this, ServicePriority.Normal);
         moduleManager.enableAll();
 
         getServer().getPluginManager().registerEvents(this, this);
@@ -40,6 +43,7 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
     public void onDisable() {
         if (moduleManager != null) {
             moduleManager.disableAll();
+            getServer().getServicesManager().unregister(ModuleManager.class, moduleManager);
         }
         getServer().getMessenger().unregisterIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
