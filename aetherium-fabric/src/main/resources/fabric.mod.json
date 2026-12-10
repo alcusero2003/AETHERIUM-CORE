@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "aetherium",
+  "version": "${version}",
+  "name": "AETHERIUM Core Bridge",
+  "description": "Client bridge for the AETHERIUM server platform.",
+  "environment": "client",
+  "entrypoints": { "client": ["io.aetherium.core.fabric.AetheriumFabricClient"] },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
