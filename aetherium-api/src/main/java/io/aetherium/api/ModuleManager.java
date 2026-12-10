@@ -35,9 +35,6 @@ public final class ModuleManager {
 
     public synchronized void register(AetheriumModule module) {
         Objects.requireNonNull(module, "module");
-        if (!enableOrder.isEmpty()) {
-            throw new IllegalStateException("Cannot register modules after lifecycle startup");
-        }
         ModuleDescriptor descriptor = Objects.requireNonNull(module.descriptor(), "module descriptor");
         String id = descriptor.id();
         if (modules.putIfAbsent(id, module) != null) {
@@ -54,7 +51,10 @@ public final class ModuleManager {
             visit(id, marks, ordered);
         }
         for (AetheriumModule module : ordered) {
-            states.put(module.descriptor().id(), ModuleState.VALIDATED);
+            String id = module.descriptor().id();
+            if (states.get(id) != ModuleState.ENABLED) {
+                states.put(id, ModuleState.VALIDATED);
+            }
         }
         enableOrder = List.copyOf(ordered);
         return ordered.stream().map(AetheriumModule::descriptor).toList();
@@ -98,13 +98,17 @@ public final class ModuleManager {
 
     /** Enables modules in dependency order; on failure, rolls back already-enabled modules. */
     public synchronized void enableAll() {
-        if (enableOrder.isEmpty() && !modules.isEmpty()) validateAndOrder();
+        validateAndOrder();
         List<AetheriumModule> enabled = new ArrayList<>();
         AetheriumModule starting = null;
         try {
             for (AetheriumModule module : enableOrder) {
-                starting = module;
                 String id = module.descriptor().id();
+                if (states.get(id) == ModuleState.ENABLED) continue;
+                if (states.get(id) == ModuleState.FAILED) {
+                    throw new IllegalStateException("Module " + id + " previously failed; restart required");
+                }
+                starting = module;
                 module.onEnable(context);
                 states.put(id, ModuleState.ENABLED);
                 enabled.add(module);
