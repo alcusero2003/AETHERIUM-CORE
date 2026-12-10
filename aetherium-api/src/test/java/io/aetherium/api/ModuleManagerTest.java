@@ -22,7 +22,7 @@ class ModuleManagerTest {
     @Test
     void enablesInDependencyOrderAndDisablesInReverse() {
         List<String> events = new ArrayList<>();
-        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, LOGGER);
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
         manager.register(module("economy", List.of(new ModuleDependency("core-data", "*", false)), events));
         manager.register(module("core-data", List.of(), events));
 
@@ -37,21 +37,21 @@ class ModuleManagerTest {
 
     @Test
     void rejectsMissingRequiredDependency() {
-        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, LOGGER);
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
         manager.register(module("economy", List.of(new ModuleDependency("missing", "*", false)), new ArrayList<>()));
         assertThrows(IllegalStateException.class, manager::validateAndOrder);
     }
 
     @Test
     void ignoresMissingOptionalDependency() {
-        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, LOGGER);
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
         manager.register(module("economy", List.of(new ModuleDependency("metrics", "*", true)), new ArrayList<>()));
         assertEquals(List.of("economy"), manager.validateAndOrder().stream().map(ModuleDescriptor::id).toList());
     }
 
     @Test
     void rejectsCircularDependencies() {
-        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, LOGGER);
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
         List<String> events = new ArrayList<>();
         manager.register(module("alpha", List.of(new ModuleDependency("beta", "*", false)), events));
         manager.register(module("beta", List.of(new ModuleDependency("alpha", "*", false)), events));
@@ -60,7 +60,7 @@ class ModuleManagerTest {
 
     @Test
     void rejectsModulesForAnotherPlatform() {
-        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, LOGGER);
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
         ModuleDescriptor descriptor = new ModuleDescriptor("fabric-only", "0.1.0", ModulePlatform.FABRIC, "0.1.0", List.of());
         manager.register(new AetheriumModule() { @Override public ModuleDescriptor descriptor() { return descriptor; } });
         assertThrows(IllegalStateException.class, manager::validateAndOrder);
@@ -68,7 +68,7 @@ class ModuleManagerTest {
 
     @Test
     void rejectsDuplicateIds() {
-        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, LOGGER);
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
         List<String> events = new ArrayList<>();
         manager.register(module("economy", List.of(), events));
         assertThrows(IllegalArgumentException.class, () -> manager.register(module("economy", List.of(), events)));
@@ -77,7 +77,7 @@ class ModuleManagerTest {
     @Test
     void rollsBackPreviouslyEnabledModulesWhenStartupFails() {
         List<String> events = new ArrayList<>();
-        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, LOGGER);
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
         manager.register(module("base", List.of(), events));
 
         ModuleDescriptor failingDescriptor = new ModuleDescriptor(
