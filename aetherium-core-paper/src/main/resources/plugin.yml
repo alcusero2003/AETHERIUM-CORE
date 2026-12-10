@@ -1,0 +1,5 @@
+name: AetheriumCore
+version: ${version}
+main: io.aetherium.core.paper.AetheriumCorePlugin
+api-version: '1.21'
+description: Shared foundation and network bridge for AETHERIUM.
