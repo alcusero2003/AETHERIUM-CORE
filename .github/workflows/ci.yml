@@ -23,5 +23,5 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12.1'
-      - name: Compile and test
-        run: gradle build --no-daemon
+      - name: Compile, test, and verify distributable JARs
+        run: gradle build verifyDistributables --no-daemon
