@@ -19,3 +19,77 @@ subprojects {
         }
     }
 }
+
+/**
+ * Verifies the actual distributable archives, not just successful compilation.
+ * Paper must contain shared classes directly; Fabric must nest both shared JARs.
+ */
+tasks.register("verifyDistributables") {
+    group = "verification"
+    description = "Checks that Paper and Fabric distributable JARs contain AETHERIUM shared libraries."
+    dependsOn(":aetherium-core-paper:jar", ":aetherium-fabric:remapJar")
+
+    doLast {
+        def paperJar = project(":aetherium-core-paper").tasks.named("jar").get().archiveFile.get().asFile
+        def fabricJar = project(":aetherium-fabric").tasks.named("remapJar").get().archiveFile.get().asFile
+
+        if (!paperJar.isFile()) {
+            throw new GradleException("Paper distributable JAR was not produced: ${paperJar}")
+        }
+        if (!fabricJar.isFile()) {
+            throw new GradleException("Fabric distributable JAR was not produced: ${fabricJar}")
+        }
+
+        def paperZip = new java.util.zip.ZipFile(paperJar)
+        try {
+            ["io/aetherium/api/AetheriumModule.class",
+             "io/aetherium/protocol/PacketEnvelope.class"].each { entry ->
+                if (paperZip.getEntry(entry) == null) {
+                    throw new GradleException("Paper JAR is missing shared class: ${entry}")
+                }
+            }
+        } finally {
+            paperZip.close()
+        }
+
+        def fabricZip = new java.util.zip.ZipFile(fabricJar)
+        try {
+            if (fabricZip.getEntry("fabric.mod.json") == null) {
+                throw new GradleException("Fabric distributable is missing fabric.mod.json")
+            }
+
+            def nestedNames = fabricZip.entries().findAll {
+                !it.directory && it.name.startsWith("META-INF/jars/") && it.name.endsWith(".jar")
+            }.collect { it.name }
+
+            def requiredClasses = [
+                "io/aetherium/api/AetheriumModule.class",
+                "io/aetherium/protocol/PacketEnvelope.class"
+            ]
+            def nestedContents = nestedNames.collectEntries { name ->
+                def nestedBytes = fabricZip.getInputStream(fabricZip.getEntry(name)).bytes
+                def nestedZip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(nestedBytes))
+                def entries = [] as Set
+                try {
+                    def entry
+                    while ((entry = nestedZip.nextEntry) != null) {
+                        entries.add(entry.name)
+                    }
+                } finally {
+                    nestedZip.close()
+                }
+                [(name): entries]
+            }
+
+            requiredClasses.each { required ->
+                if (!nestedContents.values().any { it.contains(required) }) {
+                    throw new GradleException("Fabric JAR nested libraries are missing shared class: ${required}")
+                }
+            }
+        } finally {
+            fabricZip.close()
+        }
+
+        logger.lifecycle("Verified Paper and Fabric distributable JAR contents.")
+    }
+}
