@@ -6,13 +6,13 @@
 Contiene interfaces, identificadores, eventos y DTOs Java neutrales. No importa Bukkit, Paper, Fabric Loader ni Minecraft internals.
 
 ### Implementación Paper
-Plugin que implementa el transporte y, cuando se complete la integración, coordinará el ciclo de vida de módulos. El servidor conserva la autoridad del estado del juego.
+Plugin que implementa el transporte y crea el gestor de módulos para el runtime PAPER. Los plugins de módulos que declaren una dependencia dura de `AetheriumCore` pueden acceder a `AetheriumCorePlugin#getModuleManager()`, registrar su instancia `AetheriumModule` y solicitar la activación. El servidor conserva la autoridad del estado del juego.
 
 ### Protocolo
 Define identificadores de mensajes, versión del protocolo, límites y modelos de intercambio. No contiene lógica de juego.
 
 ### Cliente Fabric
-Gestiona el handshake, decodifica snapshots autorizados y presenta HUD/pantallas. Toda acción sensible vuelve al servidor para validación.
+Gestiona el handshake, decodifica snapshots autorizados y presenta HUD/pantallas. Los mods cliente que dependan de `aetherium` pueden usar `AetheriumFabricClient.registerModule(...)` para registrar su módulo. Toda acción sensible vuelve al servidor para validación.
 
 ### Resource pack
 Proyecto separado. Contiene texturas, modelos, sonidos y recursos; no implementa reglas ni autoridad de juego. Todavía no forma parte de los repositorios creados en esta etapa.
@@ -35,10 +35,12 @@ Secuencia actual del coordinador API:
 3. Comprobar dependencias obligatorias y rangos de versión.
 4. Resolver orden topológico y rechazar ciclos.
 5. Habilitar dependencias antes que los módulos que las consumen.
-6. Si falla un `onEnable`, marcar el módulo que falló como FAILED y deshabilitar en orden inverso los módulos que ya se habían habilitado.
-7. Al apagar normalmente, deshabilitar en orden inverso.
+6. Permitir el registro incremental de un nuevo módulo sin volver a habilitar módulos activos.
+7. Si falla un `onEnable`, marcar el módulo que falló como FAILED y deshabilitar en orden inverso los módulos que se habilitaron en esa operación.
+8. Al desregistrar un módulo activo, deshabilitarlo primero; no permitir quitarlo mientras otro módulo registrado dependa de él.
+9. Al apagar normalmente, deshabilitar en orden inverso.
 
-No se promete hot-reload en la primera versión. El gestor no escanea directorios ni carga JAR externos. La integración con los puntos de entrada Paper y Fabric todavía está pendiente.
+No se promete hot-reload de JAR. El gestor no escanea directorios ni carga código externo dinámicamente. El registro se hace explícitamente desde plugins Paper dependientes o mods Fabric cliente dependientes.
 
 ## 4. Límites de responsabilidad
 
