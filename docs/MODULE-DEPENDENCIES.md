@@ -80,11 +80,12 @@ Una dependencia opcional ausente se ignora. Si está presente pero su versión n
 ## 8. Registro y ciclo de vida
 
 `aetherium-api` proporciona `ModuleManager`, un coordinador determinista que:
-- registra módulos por ID único;
+- registra módulos por ID único, incluso después de una activación previa;
+- permite incorporar un módulo nuevo y activar solo los módulos pendientes sin volver a habilitar los que ya están activos;
 - calcula un orden topológico para habilitar dependencias antes que sus consumidores;
 - rechaza dependencias circulares;
 - deshabilita en orden inverso;
 - revierte los módulos ya habilitados si falla el arranque;
 - conserva el estado de cada módulo.
 
-Los módulos todavía deben ser registrados por el adaptador de plataforma. No se escanean directorios ni se cargan JAR externos dinámicamente. La integración del gestor con los puntos de entrada Paper y Fabric se hará después de validar el contrato en pruebas y definir el mecanismo seguro de distribución.
+Los IDs pueden usar namespace, por ejemplo `aetherium:economy`. Los módulos todavía deben ser registrados explícitamente por el adaptador de plataforma o por una integración confiable. No se escanean directorios ni se cargan JAR externos dinámicamente. La integración del gestor con los puntos de entrada Paper y Fabric se hará después de validar el contrato en pruebas y definir el mecanismo seguro de distribución.
