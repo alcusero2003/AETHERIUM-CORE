@@ -5,6 +5,9 @@ import io.aetherium.protocol.PacketEnvelopeCodec;
 import io.aetherium.protocol.PacketType;
 import io.aetherium.protocol.ProtocolVersion;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 
@@ -13,13 +16,14 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessageListener {
+public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessageListener, Listener {
     public static final String CHANNEL = "aetherium:main";
     private static final long HELLO_COOLDOWN_NANOS = 1_000_000_000L;
     private final Map<UUID, Long> lastHelloAt = new ConcurrentHashMap<>();
 
     @Override
     public void onEnable() {
+        getServer().getPluginManager().registerEvents(this, this);
         getServer().getMessenger().registerIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().registerOutgoingPluginChannel(this, CHANNEL);
         getLogger().info("AETHERIUM Core 0.1.0 enabled. Protocol " +
@@ -32,6 +36,11 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
         lastHelloAt.clear();
         getLogger().info("AETHERIUM Core disabled.");
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        lastHelloAt.remove(event.getPlayer().getUniqueId());
     }
 
     @Override
