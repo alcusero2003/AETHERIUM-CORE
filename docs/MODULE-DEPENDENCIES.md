@@ -20,13 +20,14 @@ No se seleccionó todavía un proveedor definitivo. La elección debe permitir c
 - Paper API 1.21.4, como dependencia de compilación proporcionada por el servidor.
 - Java 21.
 - API y protocolo AETHERIUM.
+- Un plugin de módulo debe declarar `depend: [AetheriumCore]` en su `plugin.yml`, compilar contra el contrato publicado y registrar su instancia mediante `AetheriumCorePlugin#getModuleManager()`.
 
 ### Fabric
 - Fabric Loader compatible con Minecraft 1.21.4.
 - Fabric API compatible con Minecraft 1.21.4.
 - Yarn mappings fijados a una build concreta.
 - Java 21.
-- Protocolo AETHERIUM.
+- Un mod de módulo debe declarar dependencia de `aetherium` en `fabric.mod.json` y registrarse desde su entrypoint cliente mediante `AetheriumFabricClient.registerModule(...)`.
 
 Las versiones exactas quedan fijadas en Gradle y deben verificarse por CI; no usar rangos flotantes ni versiones SNAPSHOT para una release.
 
@@ -68,24 +69,19 @@ El API evalúa rangos de versiones de forma determinista:
 
 Los rangos usan versiones numéricas estrictas `major.minor.patch`. No se admiten versiones parciales, ceros iniciales, prereleases ni expresiones OR en esta primera versión.
 
-Al validar un módulo, el gestor comprueba:
-- que su plataforma sea compatible con PAPER, FABRIC o SHARED;
-- que su `requiredCoreApi` acepte la versión de API que ejecuta el Core;
-- que cada dependencia presente satisfaga el rango declarado;
-- que las dependencias obligatorias estén registradas;
-- que no existan ciclos.
-
-Una dependencia opcional ausente se ignora. Si está presente pero su versión no satisface el rango declarado, la validación falla para evitar activar una integración incompatible.
+Al validar un módulo, el gestor comprueba plataforma, Core API, versiones de dependencias, dependencias obligatorias y ciclos. Una dependencia opcional ausente se ignora; si está presente pero es incompatible, la validación falla.
 
 ## 8. Registro y ciclo de vida
 
-`aetherium-api` proporciona `ModuleManager`, un coordinador determinista que:
-- registra módulos por ID único, incluso después de una activación previa;
-- permite incorporar un módulo nuevo y activar solo los módulos pendientes sin volver a habilitar los que ya están activos;
-- calcula un orden topológico para habilitar dependencias antes que sus consumidores;
-- rechaza dependencias circulares;
-- deshabilita en orden inverso;
-- revierte los módulos ya habilitados si falla el arranque;
-- conserva el estado de cada módulo.
+`aetherium-api` proporciona `ModuleManager`, que:
+- registra módulos por ID único, incluidos IDs con namespace como `aetherium:economy`;
+- permite registro incremental sin volver a activar módulos que ya están activos;
+- calcula orden topológico, rechaza ciclos y deshabilita en orden inverso;
+- revierte los módulos activados en una operación si falla un `onEnable`;
+- permite desregistrar un módulo activo, deshabilitándolo primero y bloqueando la operación si otro módulo todavía depende de él.
 
-Los IDs pueden usar namespace, por ejemplo `aetherium:economy`. Los módulos todavía deben ser registrados explícitamente por el adaptador de plataforma o por una integración confiable. No se escanean directorios ni se cargan JAR externos dinámicamente. La integración del gestor con los puntos de entrada Paper y Fabric se hará después de validar el contrato en pruebas y definir el mecanismo seguro de distribución.
+Los adaptadores iniciales están conectados:
+- Paper crea el gestor y lo expone mediante `AetheriumCorePlugin#getModuleManager()`.
+- Fabric cliente crea el gestor y lo expone mediante `AetheriumFabricClient#getModuleManager()` y `registerModule(...)`; al cerrar el cliente, deshabilita los módulos activos.
+
+El registro es explícito y requiere dependencia dura del Core. No se escanean directorios ni se cargan JAR externos dinámicamente. La publicación Maven de la API/protocolo y las pruebas con módulos externos se harán en una etapa posterior.
