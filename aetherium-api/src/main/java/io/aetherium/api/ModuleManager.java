@@ -13,21 +13,23 @@ import java.util.logging.Logger;
 /**
  * Deterministic module registry and lifecycle coordinator.
  *
- * <p>Dependency version ranges are retained as metadata in this first release;
- * range evaluation and dynamic module loading are intentionally not supported yet.</p>
+ * <p>Modules must be registered by the platform adapter. This manager does not
+ * scan directories, load external JARs, or grant modules platform privileges.</p>
  */
 public final class ModuleManager {
     private final ModulePlatform runtimePlatform;
+    private final SemanticVersion coreApiVersion;
     private final ModuleContext context;
     private final Map<String, AetheriumModule> modules = new LinkedHashMap<>();
     private final Map<String, ModuleState> states = new LinkedHashMap<>();
     private List<AetheriumModule> enableOrder = List.of();
 
-    public ModuleManager(ModulePlatform runtimePlatform, Logger logger) {
+    public ModuleManager(ModulePlatform runtimePlatform, String coreApiVersion, Logger logger) {
         this.runtimePlatform = Objects.requireNonNull(runtimePlatform, "runtimePlatform");
         if (runtimePlatform == ModulePlatform.SHARED) {
             throw new IllegalArgumentException("Runtime platform must be PAPER or FABRIC");
         }
+        this.coreApiVersion = SemanticVersion.parse(coreApiVersion);
         this.context = new ModuleContext(Objects.requireNonNull(logger, "logger"));
     }
 
@@ -44,7 +46,7 @@ public final class ModuleManager {
         states.put(id, ModuleState.DISCOVERED);
     }
 
-    /** Validates platform/dependency presence and returns a stable topological order. */
+    /** Validates platform, Core API and dependency versions, then returns a stable topological order. */
     public synchronized List<ModuleDescriptor> validateAndOrder() {
         Map<String, Integer> marks = new HashMap<>();
         List<AetheriumModule> ordered = new ArrayList<>();
@@ -66,8 +68,13 @@ public final class ModuleManager {
         AetheriumModule module = modules.get(id);
         if (module == null) throw new IllegalStateException("Missing AETHERIUM module: " + id);
         ModuleDescriptor descriptor = module.descriptor();
+
         if (descriptor.platform() != ModulePlatform.SHARED && descriptor.platform() != runtimePlatform) {
             throw new IllegalStateException("Module " + id + " does not support runtime " + runtimePlatform);
+        }
+        if (!VersionRange.parse(descriptor.requiredCoreApi()).includes(coreApiVersion)) {
+            throw new IllegalStateException("Module " + id + " requires Core API " +
+                    descriptor.requiredCoreApi() + " but runtime provides " + coreApiVersion);
         }
 
         marks.put(id, 1);
@@ -76,6 +83,12 @@ public final class ModuleManager {
             if (dependencyModule == null) {
                 if (dependency.optional()) continue;
                 throw new IllegalStateException("Module " + id + " requires missing dependency " + dependency.id());
+            }
+
+            SemanticVersion dependencyVersion = SemanticVersion.parse(dependencyModule.descriptor().version());
+            if (!VersionRange.parse(dependency.versionRange()).includes(dependencyVersion)) {
+                throw new IllegalStateException("Module " + id + " requires " + dependency.id() +
+                        " version " + dependency.versionRange() + " but found " + dependencyVersion);
             }
             visit(dependency.id(), marks, ordered);
         }
@@ -87,8 +100,10 @@ public final class ModuleManager {
     public synchronized void enableAll() {
         if (enableOrder.isEmpty() && !modules.isEmpty()) validateAndOrder();
         List<AetheriumModule> enabled = new ArrayList<>();
+        AetheriumModule starting = null;
         try {
             for (AetheriumModule module : enableOrder) {
+                starting = module;
                 String id = module.descriptor().id();
                 module.onEnable(context);
                 states.put(id, ModuleState.ENABLED);
@@ -96,27 +111,19 @@ public final class ModuleManager {
                 context.logger().info("Enabled AETHERIUM module " + id + " " + module.descriptor().version());
             }
         } catch (RuntimeException failure) {
-            states.put(moduleIdForFailure(enabled, failure), ModuleState.FAILED);
+            if (starting != null) states.put(starting.descriptor().id(), ModuleState.FAILED);
             Collections.reverse(enabled);
             for (AetheriumModule module : enabled) {
                 try {
                     module.onDisable(context);
                     states.put(module.descriptor().id(), ModuleState.DISABLED);
                 } catch (RuntimeException rollbackFailure) {
-                    context.logger().log(Level.SEVERE, "Rollback failed for module " +
-                            module.descriptor().id(), rollbackFailure);
+                    context.logger().log(Level.SEVERE,
+                            "Rollback failed for module " + module.descriptor().id(), rollbackFailure);
                 }
             }
             throw new IllegalStateException("AETHERIUM module startup failed; enabled modules were rolled back", failure);
         }
-    }
-
-    private String moduleIdForFailure(List<AetheriumModule> enabled, RuntimeException failure) {
-        // The failing module is the first ordered module not already enabled.
-        for (AetheriumModule module : enableOrder) {
-            if (!enabled.contains(module)) return module.descriptor().id();
-        }
-        return "module-manager";
     }
 
     public synchronized void disableAll() {
