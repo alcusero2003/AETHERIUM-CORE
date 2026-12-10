@@ -7,6 +7,8 @@ dependencies {
 tasks.named("jar") {
     // Paper does not provide the AETHERIUM API/protocol classes at runtime.
     // Embed runtime dependencies so the server needs only this plugin JAR.
+    // Explicitly depend on the artifacts because they are expanded into this JAR.
+    dependsOn configurations.runtimeClasspath
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from {
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
