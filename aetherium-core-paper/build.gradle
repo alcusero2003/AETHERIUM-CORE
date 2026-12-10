@@ -4,6 +4,14 @@ dependencies {
     implementation project(":aetherium-protocol")
     compileOnly "io.papermc.paper:paper-api:${paper_api_version}"
 }
+tasks.named("jar") {
+    // Paper does not provide the AETHERIUM API/protocol classes at runtime.
+    // Embed runtime dependencies so the server needs only this plugin JAR.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+}
 processResources {
     inputs.property "version", project.version
     filesMatching("plugin.yml") { expand "version": project.version }
