@@ -122,4 +122,12 @@ class ModuleManagerTest {
         });
         assertThrows(IllegalStateException.class, manager::validateAndOrder);
     }
+
+    @Test
+    void acceptsNamespacedModuleIds() {
+        ModuleDescriptor descriptor = new ModuleDescriptor(
+                "aetherium:economy", "0.1.0", ModulePlatform.SHARED, "0.1.0", List.of());
+        assertEquals("aetherium:economy", descriptor.id());
+        assertDoesNotThrow(() -> new ModuleDependency("aetherium:core-data", "*", false));
+    }
 }
