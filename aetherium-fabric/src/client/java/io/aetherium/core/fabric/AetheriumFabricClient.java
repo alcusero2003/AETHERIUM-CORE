@@ -72,7 +72,7 @@ public final class AetheriumFabricClient implements ClientModInitializer {
 
     /** Access the registry from a Fabric client mod that depends on AETHERIUM Core. */
     public static ModuleRegistry getModuleManager() {
-        ModuleManager manager = moduleManager;
+        ModuleRegistry manager = moduleManager;
         if (manager == null) {
             throw new IllegalStateException("AETHERIUM Fabric module manager is not initialized");
         }
