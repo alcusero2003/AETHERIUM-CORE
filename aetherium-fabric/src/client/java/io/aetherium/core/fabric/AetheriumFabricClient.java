@@ -16,7 +16,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.util.logging.Level;
 
 public final class AetheriumFabricClient implements ClientModInitializer {
     public static final String MOD_ID = "aetherium";
