@@ -1,5 +1,7 @@
 package io.aetherium.core.paper;
 
+import io.aetherium.api.ModuleManager;
+import io.aetherium.api.ModulePlatform;
 import io.aetherium.protocol.PacketEnvelope;
 import io.aetherium.protocol.PacketEnvelopeCodec;
 import io.aetherium.protocol.PacketType;
@@ -20,9 +22,13 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
     public static final String CHANNEL = "aetherium:main";
     private static final long HELLO_COOLDOWN_NANOS = 1_000_000_000L;
     private final Map<UUID, Long> lastHelloAt = new ConcurrentHashMap<>();
+    private ModuleManager moduleManager;
 
     @Override
     public void onEnable() {
+        moduleManager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", getLogger());
+        moduleManager.enableAll();
+
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getMessenger().registerIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().registerOutgoingPluginChannel(this, CHANNEL);
@@ -32,10 +38,24 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
 
     @Override
     public void onDisable() {
+        if (moduleManager != null) {
+            moduleManager.disableAll();
+        }
         getServer().getMessenger().unregisterIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
         lastHelloAt.clear();
         getLogger().info("AETHERIUM Core disabled.");
+    }
+
+    /**
+     * Entry point for trusted Paper module plugins that declare AetheriumCore
+     * as a hard dependency. Register the module and call enableAll() afterwards.
+     */
+    public ModuleManager getModuleManager() {
+        if (moduleManager == null) {
+            throw new IllegalStateException("AETHERIUM Core module manager is not initialized");
+        }
+        return moduleManager;
     }
 
     @EventHandler
