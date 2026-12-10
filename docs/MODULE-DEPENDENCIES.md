@@ -2,7 +2,7 @@
 
 ## 1. Regla de independencia
 
-Los módulos pueden residir en cualquier repositorio o cuenta GitHub. La dependencia técnica se resuelve por coordenadas Maven y versión, no por clonar otro repositorio ni por incluir rutas Git.
+Los módulos pueden residir en cualquier repositorio o cuenta GitHub. La dependencia técnica se resolverá por coordenadas Maven y versión, no por clonar otro repositorio ni por incluir rutas Git.
 
 Coordenadas propuestas:
 `io.aetherium:aetherium-api:<version>`
@@ -10,9 +10,9 @@ Coordenadas propuestas:
 
 ## 2. Publicación
 
-Primero se compilarán los módulos en el mismo build para validar contratos. Después se publicarán API y protocolo como artefactos Maven versionados en un repositorio accesible para CI y desarrolladores.
+Primero se compilan los módulos en el mismo build para validar contratos. Después se publicarán API y protocolo como artefactos Maven versionados en un repositorio accesible para CI y desarrolladores.
 
-No se selecciona todavía un proveedor definitivo. La elección debe permitir consumo público gratuito y no exigir credenciales personales para descargar dependencias públicas.
+No se seleccionó todavía un proveedor definitivo. La elección debe permitir consumo público gratuito y no exigir credenciales personales para descargar dependencias públicas.
 
 ## 3. Dependencias de plataforma
 
@@ -28,7 +28,7 @@ No se selecciona todavía un proveedor definitivo. La elección debe permitir co
 - Java 21.
 - Protocolo AETHERIUM.
 
-Las versiones exactas deben quedar fijadas en Gradle y verificadas por CI; no usar rangos flotantes ni versiones SNAPSHOT para una release.
+Las versiones exactas quedan fijadas en Gradle y deben verificarse por CI; no usar rangos flotantes ni versiones SNAPSHOT para una release.
 
 ## 4. Dependencias opcionales
 
@@ -42,3 +42,15 @@ SemVer:
 - PATCH: correcciones compatibles.
 
 La versión de protocolo se gestiona explícitamente y no se infiere únicamente de la versión del plugin.
+
+## 6. Registro y ciclo de vida
+
+`aetherium-api` proporciona `ModuleManager`, un coordinador determinista que:
+- registra módulos por ID único;
+- comprueba compatibilidad básica con el runtime PAPER o FABRIC;
+- verifica dependencias obligatorias y permite dependencias opcionales ausentes;
+- calcula un orden topológico para habilitar dependencias antes que sus consumidores;
+- rechaza dependencias circulares;
+- deshabilita en orden inverso y revierte los módulos ya habilitados si falla el arranque.
+
+En esta primera versión, `versionRange` se conserva como metadato pero todavía no se interpreta. Tampoco se cargan JAR externos dinámicamente. La integración del gestor con los puntos de entrada Paper y Fabric se hará después de validar el contrato en pruebas.
