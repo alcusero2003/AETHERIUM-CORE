@@ -130,4 +130,22 @@ class ModuleManagerTest {
         assertEquals("aetherium:economy", descriptor.id());
         assertDoesNotThrow(() -> new ModuleDependency("aetherium:core-data", "*", false));
     }
+
+    @Test
+    void registersAndEnablesAdditionalModulesWithoutRestartingExistingOnes() {
+        List<String> events = new ArrayList<>();
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", LOGGER);
+        manager.register(module("base", List.of(), events));
+        manager.enableAll();
+
+        manager.register(module("addon", List.of(new ModuleDependency("base", "*", false)), events));
+        manager.enableAll();
+
+        assertEquals(List.of("+base", "+addon"), events);
+        assertEquals(ModuleState.ENABLED, manager.stateOf("base"));
+        assertEquals(ModuleState.ENABLED, manager.stateOf("addon"));
+
+        manager.disableAll();
+        assertEquals(List.of("+base", "+addon", "-addon", "-base"), events);
+    }
 }
