@@ -4,8 +4,12 @@ dependencies {
     mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+
     implementation project(":aetherium-api")
     implementation project(":aetherium-protocol")
+    // Package both shared libraries inside the distributable Fabric mod JAR.
+    include project(":aetherium-api")
+    include project(":aetherium-protocol")
 }
 loom {
     splitEnvironmentSourceSets()
