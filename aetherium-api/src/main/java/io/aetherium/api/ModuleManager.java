@@ -100,6 +100,12 @@ public final class ModuleManager {
     /** Enables modules in dependency order; on failure, rolls back already-enabled modules. */
     public synchronized void enableAll() {
         validateAndOrder();
+        for (AetheriumModule module : enableOrder) {
+            String id = module.descriptor().id();
+            if (states.get(id) == ModuleState.FAILED) {
+                throw new IllegalStateException("Module " + id + " previously failed; restart required");
+            }
+        }
         List<AetheriumModule> enabled = new ArrayList<>();
         AetheriumModule starting = null;
         try {
