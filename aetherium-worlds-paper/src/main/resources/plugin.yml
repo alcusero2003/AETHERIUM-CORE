@@ -1,0 +1,6 @@
+name: AetheriumWorlds
+version: ${version}
+main: io.aetherium.worlds.paper.AetheriumWorldsPlugin
+api-version: '1.21'
+description: Virtual biomes, custom block identities, drops and interactions for AETHERIUM.
+softdepend: [AetheriumCore]
