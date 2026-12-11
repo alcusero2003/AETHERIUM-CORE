@@ -37,3 +37,10 @@ GitHub Actions compila, ejecuta pruebas y comprueba que las bibliotecas comparti
 - Las pruebas de CI no sustituyen una prueba dentro de un servidor Minecraft real.
 
 Consulta [arquitectura](docs/ARCHITECTURE.md), [contratos API](docs/API-CONTRACTS.md), [registro de módulos externos](docs/REGISTERING-MODULES.md), [protocolo](docs/NETWORK-PROTOCOL.md), [dependencias](docs/MODULE-DEPENDENCIES.md) y [compatibilidad](docs/COMPATIBILITY.md).
+
+## Sistemas de mundo AETHERIUM (en desarrollo)
+- `aetherium-worlds-paper`: módulo Paper independiente para biomas virtuales, bloques con identidad propia, ítems, drops e interacciones.
+- Configuración inicial: 3 perfiles de bioma, 8 bloques, 8 ítems y 4 interacciones.
+- Arquitectura híbrida: Paper conserva la autoridad; Fabric cliente + resource pack presentan los recursos personalizados.
+- Importante: en Paper los biomas/bloques se emulan mediante perfiles y estados carrier; no son IDs nativos nuevos del registry de Minecraft.
+- Estado actual: bootstrap y validación de configuración 0.1. La paleta, colocación/rotura, drops, generación y sincronización todavía deben implementarse y probarse.
