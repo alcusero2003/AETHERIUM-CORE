@@ -1,0 +1,10 @@
+plugins { id "java" }
+
+dependencies {
+    compileOnly "io.papermc.paper:paper-api:${paper_api_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("plugin.yml") { expand "version": project.version }
+}
