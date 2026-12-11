@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 rootProject.name = "AETHERIUM-CORE"
-include("aetherium-api", "aetherium-protocol", "aetherium-core-paper", "aetherium-fabric")
+include("aetherium-api", "aetherium-protocol", "aetherium-core-paper", "aetherium-fabric", "aetherium-worlds-paper")
