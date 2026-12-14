@@ -31,7 +31,8 @@
         "paper-plugin",
         "fabric-mod",
         "resource-pack",
-        "tool"
+        "tool",
+        "core-platform"
       ]
     },
     "version": {
