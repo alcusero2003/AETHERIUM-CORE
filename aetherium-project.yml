@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: aetherium-core
 name: AETHERIUM-CORE
-type: tool
+type: core-platform
 version: 0.2.0
 minecraft: "1.21.4"
 java: ">=21"
@@ -10,9 +10,6 @@ platforms:
   - fabric
   - server
   - client
-coreApi:
-  range: ">=0.2.0 <1.0.0"
-  optional: true
 dependencies: []
 capabilities:
   - module-registry
