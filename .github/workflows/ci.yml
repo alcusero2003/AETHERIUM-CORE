@@ -25,3 +25,11 @@ jobs:
           gradle-version: '8.12.1'
       - name: Compile, test, and verify distributable JARs
         run: gradle build verifyDistributables --no-daemon
+      - name: Upload Paper and Fabric Core JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-CORE-0.2.0
+          path: |
+            aetherium-core-paper/build/libs/*.jar
+            aetherium-fabric/build/libs/*.jar
+          if-no-files-found: error
