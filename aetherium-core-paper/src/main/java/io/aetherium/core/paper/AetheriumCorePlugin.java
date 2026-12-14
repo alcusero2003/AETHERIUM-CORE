@@ -28,7 +28,8 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
 
     @Override
     public void onEnable() {
-        moduleManager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", getLogger());
+        String coreVersion = getDescription().getVersion();
+        moduleManager = new ModuleManager(ModulePlatform.PAPER, coreVersion, getLogger());
         getServer().getServicesManager().register(
                 ModuleRegistry.class, moduleManager, this, ServicePriority.Normal);
         moduleManager.enableAll();
@@ -36,7 +37,7 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getMessenger().registerIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().registerOutgoingPluginChannel(this, CHANNEL);
-        getLogger().info("AETHERIUM Core 0.1.0 enabled. Protocol " +
+        getLogger().info("AETHERIUM Core " + coreVersion + " enabled. Protocol " +
                 ProtocolVersion.CURRENT.major() + "." + ProtocolVersion.CURRENT.minor());
     }
 
