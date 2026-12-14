@@ -1,13 +1,13 @@
-# AETHERIUM-CORE
+# AETHERIUM-CORE 0.2.0
 
-Base modular para la plataforma AETHERIUM.
+Base modular universal para todo el ecosistema AETHERIUM: plugins Paper, mods Fabric, herramientas de cliente y manifiestos de recursos (resource packs, modelos, texturas, sonidos e idiomas).
 
 ## Plataforma objetivo
 - Minecraft Java 1.21.4
 - Java 21
 - Plugin Paper para el servidor
 - Mod puente Fabric exclusivo del cliente
-- Sin dependencia obligatoria de GeckoLib ni bibliotecas visuales
+- Contratos compartidos independientes del código específico de cada plataforma
 
 ## Módulos internos del Core
 | Módulo | Función |
@@ -17,23 +17,27 @@ Base modular para la plataforma AETHERIUM.
 | `aetherium-core-paper` | Plugin Paper y extremo de transporte del servidor |
 | `aetherium-fabric` | Mod Fabric y extremo de transporte del cliente |
 
-Estos cuatro proyectos son las piezas internas del Core, no los futuros plugins de juego. Economía, Razas, Clases, Forja, NPCs y los demás sistemas todavía no están creados.
+Estos cuatro proyectos son piezas internas del Core. Los plugins y mods de juego se mantienen como repositorios independientes y se integran mediante APIs y contratos versionados.
+
+## Registro universal de proyectos
+Cada proyecto AETHERIUM debe declarar un manifiesto `aetherium-project.yml` con su identificador, tipo, versión, plataformas, versión mínima de Core, dependencias, capacidades y recursos. El esquema normativo está en `schemas/aetherium-project.schema.json`; la guía está en `docs/UNIVERSAL-PROJECTS.md`.
+
+El registro de metadatos no ejecuta código ni instala módulos automáticamente. Las dependencias de código deben declararse en el sistema de paquetes/loader correspondiente. Los resource packs son recursos declarativos y nunca se tratan como código ejecutable.
 
 ## Compilación y verificación
 Requiere JDK 21 y Gradle 8.12.1.
 
-```bash
-gradle build verifyDistributables --no-daemon
-```
+\`\`\`bash
+gradle clean build verifyDistributables --no-daemon
+\`\`\`
 
-GitHub Actions compila, ejecuta pruebas y comprueba que las bibliotecas compartidas estén incluidas en los JAR distribuibles de Paper y Fabric.
+GitHub Actions compila, ejecuta pruebas y comprueba el contenido de los JAR Paper y Fabric. Una compilación de CI no sustituye una prueba en un servidor y cliente Minecraft reales.
 
 ## Estado de implementación
 - Implementados: estructura multi-módulo, handshake inicial Paper-Fabric, codec binario acotado, gestor API con compatibilidad SemVer, registro incremental, rollback y desregistro seguro.
-- Integración inicial: Paper expone el gestor a plugins dependientes; Fabric expone el gestor a mods cliente dependientes.
-- Verificado por CI: contenido interno de los JAR Paper y Fabric.
-- Pendiente: publicación Maven pública, negociación ampliada de capacidades y pruebas de conexión en servidor/cliente reales.
-- No se han creado aún módulos de juego independientes.
-- Las pruebas de CI no sustituyen una prueba dentro de un servidor Minecraft real.
+- Mejorado en 0.2.0: versión del API obtenida del metadato real del plugin, sin versión duplicada hardcodeada.
+- Añadido en 0.2.0: contrato y esquema de manifiesto universal para plugins, mods y paquetes de recursos.
+- Pendiente: registro runtime de manifiestos, negociación ampliada de capacidades, publicación Maven pública y pruebas de conexión reales.
+- No se habilita carga arbitraria de JARs ni ejecución de código desde resource packs.
 
-Consulta [arquitectura](docs/ARCHITECTURE.md), [contratos API](docs/API-CONTRACTS.md), [registro de módulos externos](docs/REGISTERING-MODULES.md), [protocolo](docs/NETWORK-PROTOCOL.md), [dependencias](docs/MODULE-DEPENDENCIES.md) y [compatibilidad](docs/COMPATIBILITY.md).
+Consulta `docs/ARCHITECTURE.md`, `docs/API-CONTRACTS.md`, `docs/REGISTERING-MODULES.md`, `docs/NETWORK-PROTOCOL.md`, `docs/MODULE-DEPENDENCIES.md`, `docs/COMPATIBILITY.md` y `docs/UNIVERSAL-PROJECTS.md`.
