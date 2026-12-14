@@ -40,4 +40,4 @@ GitHub Actions compila, ejecuta pruebas y comprueba el contenido de los JAR Pape
 - Pendiente: registro runtime de manifiestos, negociación ampliada de capacidades, publicación Maven pública y pruebas de conexión reales.
 - No se habilita carga arbitraria de JARs ni ejecución de código desde resource packs.
 
-Consulta `docs/ARCHITECTURE.md`, `docs/API-CONTRACTS.md`, `docs/REGISTERING-MODULES.md`, `docs/NETWORK-PROTOCOL.md`, `docs/MODULE-DEPENDENCIES.md`, `docs/COMPATIBILITY.md` y `docs/UNIVERSAL-PROJECTS.md`.
+Consulta `docs/MULTI-ACCOUNT-SETUP.md` para conectar repositorios alojados en varias cuentas GitHub. También consulta `docs/ARCHITECTURE.md`, `docs/API-CONTRACTS.md`, `docs/REGISTERING-MODULES.md`, `docs/NETWORK-PROTOCOL.md`, `docs/MODULE-DEPENDENCIES.md`, `docs/COMPATIBILITY.md` y `docs/UNIVERSAL-PROJECTS.md`.
