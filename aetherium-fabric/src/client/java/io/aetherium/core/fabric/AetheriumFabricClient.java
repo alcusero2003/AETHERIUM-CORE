@@ -9,6 +9,7 @@ import io.aetherium.protocol.PacketEnvelopeCodec;
 import io.aetherium.protocol.PacketType;
 import io.aetherium.protocol.ProtocolVersion;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -26,9 +27,12 @@ public final class AetheriumFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        String coreApiVersion = FabricLoader.getInstance().getModContainer(MOD_ID)
+                .orElseThrow(() -> new IllegalStateException("AETHERIUM Fabric metadata is unavailable"))
+                .getMetadata().getVersion().getFriendlyString();
         moduleManager = new ModuleManager(
                 ModulePlatform.FABRIC,
-                "0.1.0",
+                coreApiVersion,
                 java.util.logging.Logger.getLogger("AETHERIUM-Fabric"));
         moduleManager.enableAll();
 
@@ -67,7 +71,7 @@ public final class AetheriumFabricClient implements ClientModInitializer {
             ModuleRegistry manager = moduleManager;
             if (manager != null) manager.disableAll();
         });
-        LOGGER.info("AETHERIUM client bridge initialized.");
+        LOGGER.info("AETHERIUM client bridge {} initialized.", coreApiVersion);
     }
 
     /** Access the registry from a Fabric client mod that depends on AETHERIUM Core. */
