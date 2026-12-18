@@ -27,7 +27,7 @@ subprojects {
 tasks.register("verifyDistributables") {
     group = "verification"
     description = "Checks that Paper and Fabric distributable JARs contain AETHERIUM shared libraries."
-    dependsOn(":aetherium-core-paper:jar", ":aetherium-fabric:remapJar")
+    dependsOn(":aetherium-core-paper:jar", ":aetherium-fabric:remapJar", "verifyProjectManifest")
 
     doLast {
         def paperJar = project(":aetherium-core-paper").tasks.named("jar").get().archiveFile.get().asFile
@@ -91,5 +91,23 @@ tasks.register("verifyDistributables") {
         }
 
         logger.lifecycle("Verified Paper and Fabric distributable JAR contents.")
+    }
+}
+
+/** Ensures the universal project manifest and Gradle release use the same version. */
+tasks.register("verifyProjectManifest") {
+    group = "verification"
+    description = "Validates the AETHERIUM project manifest version."
+    doLast {
+        def manifest = file("aetherium-project.yml")
+        if (!manifest.isFile()) {
+            throw new GradleException("Missing aetherium-project.yml")
+        }
+        def versionLine = manifest.readLines("UTF-8").find { it.trim().startsWith("version:") }
+        def declaredVersion = versionLine == null ? null :
+                versionLine.split(":", 2)[1].trim().replaceAll(/^["']|["']$/, "")
+        if (declaredVersion != project.version.toString()) {
+            throw new GradleException("Manifest version ${declaredVersion} does not match Gradle version ${project.version}")
+        }
     }
 }
