@@ -2,7 +2,7 @@ name: AetheriumCore
 version: ${version}
 main: io.aetherium.core.paper.AetheriumCorePlugin
 api-version: '1.21'
-softdepend: [AetheriumAI, AETHERIUM-WORLDS, AETHERIUM-MOTD, AETHERIUM-CHARACTERS, AetheriumNPC]
+softdepend: [AetheriumAI]
 description: Shared foundation and module registry for the AETHERIUM ecosystem.
 commands:
   aetherium:
