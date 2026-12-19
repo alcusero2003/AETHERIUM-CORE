@@ -1,44 +1,52 @@
 # AETHERIUM-CORE 0.3.0
 
-Base modular universal para todo el ecosistema AETHERIUM: plugins Paper, mods Fabric, herramientas de cliente y manifiestos de recursos (resource packs, modelos, texturas, sonidos e idiomas).
+Base modular universal para todo el ecosistema AETHERIUM: plugins Paper, mods Fabric, herramientas de cliente y manifiestos de recursos.
 
-## Plataforma objetivo
+## Plataforma
 - Minecraft Java 1.21.4
 - Java 21
 - Plugin Paper para el servidor
-- Mod puente Fabric exclusivo del cliente
-- Contratos compartidos independientes del código específico de cada plataforma
+- Mod puente Fabric para el cliente
+- Contratos compartidos independientes de las plataformas
 
-## Módulos internos del Core
+## Módulos internos
 | Módulo | Función |
 | --- | --- |
 | `aetherium-api` | Contratos neutrales, registro y ciclo de vida de módulos |
-| `aetherium-protocol` | Versión, envoltura y validación de paquetes compartidos |
-| `aetherium-core-paper` | Plugin Paper y extremo de transporte del servidor |
-| `aetherium-fabric` | Mod Fabric y extremo de transporte del cliente |
+| `aetherium-protocol` | Versión, envoltura y validación de paquetes |
+| `aetherium-core-paper` | Plugin Paper y transporte del servidor |
+| `aetherium-fabric` | Mod Fabric y transporte del cliente |
 
-Estos cuatro proyectos son piezas internas del Core. Los plugins y mods de juego se mantienen como repositorios independientes y se integran mediante APIs y contratos versionados.
+Los plugins y mods de juego siguen en repositorios independientes y se integran mediante APIs y contratos versionados.
 
-## Registro universal de proyectos
-Cada proyecto AETHERIUM debe declarar un manifiesto `aetherium-project.yml` con su identificador, tipo, versión, plataformas, versión mínima de Core, dependencias, capacidades y recursos. El esquema normativo está en `schemas/aetherium-project.schema.json`; la guía está en `docs/UNIVERSAL-PROJECTS.md` y `docs/MODULE-INTEGRATION-CONTRACTS.md`.
+## Integración AETHERIUM-AI 0.3.0
+CORE detecta opcionalmente el plugin `AetheriumAI` mediante Bukkit ServicesManager y un puente compatible con classloaders separados. No empaqueta ni duplica las clases AI.
+- `/aetherium status`: muestra versión de CORE y estado de detección de AI.
+- `/aetherium ai analyze <consulta>`: envía una solicitud local de solo lectura a AI.
+- Permiso `aetherium.ai.use`: por defecto, operadores.
+- Si AI no está instalado o falla, CORE arranca y funciona de forma independiente.
 
-El registro de metadatos no ejecuta código ni instala módulos automáticamente. Las dependencias de código deben declararse en el sistema de paquetes/loader correspondiente. Los resource packs son recursos declarativos y nunca se tratan como código ejecutable.
+El contexto expuesto a AI se limita al nombre/versión del servidor y cantidad de jugadores conectados. La IA solo puede analizar; no modifica mundo, inventarios, economía, permisos ni archivos. La auditoría de esta fase es en memoria y deberá migrarse a almacenamiento duradero antes de producción.
+
+## Autoridad y seguridad
+- Paper es la autoridad de dinero, inventarios, daño, combate, progresión, permisos, diplomacia, NPC y persistencia.
+- Fabric presenta UI, modelos, animaciones y efectos; no decide resultados del servidor.
+- Los resource packs son datos pasivos y nunca ejecutan código.
+- La falta de un módulo opcional no debe impedir el arranque de los demás.
 
 ## Compilación y verificación
 Requiere JDK 21 y Gradle 8.12.1.
 
-\`\`\`bash
+```bash
 gradle clean build verifyDistributables --no-daemon
-\`\`\`
+```
 
-GitHub Actions compila, ejecuta pruebas y comprueba el contenido de los JAR Paper y Fabric. Una compilación de CI no sustituye una prueba en un servidor y cliente Minecraft reales.
+GitHub Actions compila, ejecuta pruebas y comprueba el contenido de los JAR Paper y Fabric. La compilación CI no sustituye una prueba en un servidor y cliente Minecraft reales.
 
-## Estado de implementación
-- Implementados: estructura multi-módulo, handshake inicial Paper-Fabric, codec binario acotado, gestor API con compatibilidad SemVer, registro incremental, rollback y desregistro seguro.
-- Mejorado en 0.3.0: Paper y Fabric obtienen la versión del API desde sus metadatos reales; se elimina la versión Fabric hardcodeada.
-- Añadido en 0.2.0: contrato y esquema de manifiesto universal para plugins, mods y paquetes de recursos.
-- Añadido en 0.3.0: contratos de integración entre dominios AETHERIUM, autoridad Paper, cliente Fabric pasivo y límites de seguridad para IA.
-- Pendiente: registro runtime de manifiestos, negociación ampliada de capacidades, publicación Maven pública y pruebas de conexión reales.
+## Estado
+- Implementados: estructura multi-módulo, handshake Paper-Fabric, codec binario acotado, gestor API con compatibilidad SemVer, registro incremental, rollback y desregistro seguro.
+- 0.3.0: detección del servicio AI opcional, comando de estado y análisis local de solo lectura desde Paper.
+- Pendiente: prueba de integración en servidor real, registro runtime de manifiestos, negociación ampliada de capacidades y publicación Maven pública.
 - No se habilita carga arbitraria de JARs ni ejecución de código desde resource packs.
 
-Consulta `docs/MULTI-ACCOUNT-SETUP.md` para conectar repositorios alojados en varias cuentas GitHub. También consulta `docs/ARCHITECTURE.md`, `docs/API-CONTRACTS.md`, `docs/REGISTERING-MODULES.md`, `docs/NETWORK-PROTOCOL.md`, `docs/MODULE-DEPENDENCIES.md`, `docs/COMPATIBILITY.md` y `docs/UNIVERSAL-PROJECTS.md`.
+Consulta `docs/MODULE-INTEGRATION-CONTRACTS.md`, `docs/ARCHITECTURE.md`, `docs/API-CONTRACTS.md`, `docs/REGISTERING-MODULES.md`, `docs/NETWORK-PROTOCOL.md`, `docs/MODULE-DEPENDENCIES.md`, `docs/COMPATIBILITY.md` y `docs/UNIVERSAL-PROJECTS.md`.
