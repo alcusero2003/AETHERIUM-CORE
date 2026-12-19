@@ -5,6 +5,8 @@ import io.aetherium.api.ModuleDescriptor;
 import io.aetherium.api.ModuleManager;
 import io.aetherium.api.ModuleRegistry;
 import io.aetherium.api.ModulePlatform;
+import io.aetherium.protocol.ModuleInfo;
+import io.aetherium.protocol.ModuleListCodec;
 import io.aetherium.protocol.PacketEnvelope;
 import io.aetherium.protocol.PacketEnvelopeCodec;
 import io.aetherium.protocol.PacketType;
@@ -21,12 +23,15 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessageListener, Listener {
     public static final String CHANNEL = "aetherium:main";
     private static final long HELLO_COOLDOWN_NANOS = 1_000_000_000L;
     private final Map<UUID, Long> lastHelloAt = new ConcurrentHashMap<>();
+    private final Set<UUID> connectedClients = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, List<ModuleInfo>> clientModules = new ConcurrentHashMap<>();
     private ModuleManager moduleManager;
     private AetheriumAiBridge aiBridge;
     private AetheriumModule aiModule;
@@ -82,6 +87,8 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
         getServer().getMessenger().unregisterIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
         lastHelloAt.clear();
+        connectedClients.clear();
+        clientModules.clear();
         aiBridge = null;
         getLogger().info("AETHERIUM Core disabled.");
     }
@@ -95,7 +102,30 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        lastHelloAt.remove(event.getPlayer().getUniqueId());
+        UUID playerId = event.getPlayer().getUniqueId();
+        lastHelloAt.remove(playerId);
+        connectedClients.remove(playerId);
+        clientModules.remove(playerId);
+    }
+
+    /** Returns client-announced module metadata; it is informational, never an authority grant. */
+    public List<ModuleInfo> getClientModules(UUID playerId) {
+        return clientModules.getOrDefault(playerId, List.of());
+    }
+
+    /** Use only for presentation/capability negotiation, never to authorize gameplay actions. */
+    public boolean hasClientModule(UUID playerId, String moduleId) {
+        return getClientModules(playerId).stream().anyMatch(module -> module.id().equals(moduleId));
+    }
+
+    private void sendServerModules(Player player) throws IOException {
+        List<ModuleInfo> modules = moduleManager.descriptors().stream()
+                .map(descriptor -> new ModuleInfo(descriptor.id(), descriptor.version()))
+                .toList();
+        byte[] payload = ModuleListCodec.encode(modules);
+        byte[] response = PacketEnvelopeCodec.encode(
+                new PacketEnvelope(ProtocolVersion.CURRENT, PacketType.MODULES_ACK, payload));
+        player.sendPluginMessage(this, CHANNEL, response);
     }
 
     @Override
@@ -113,25 +143,40 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
             return;
         }
 
-        if (incoming.type() != PacketType.HELLO ||
-                incoming.version().major() != ProtocolVersion.CURRENT.major() ||
-                incoming.payload().length != 0) {
+        if (incoming.version().major() != ProtocolVersion.CURRENT.major()) {
             return;
         }
 
-        long now = System.nanoTime();
-        Long previous = lastHelloAt.get(player.getUniqueId());
-        if (previous != null && now - previous < HELLO_COOLDOWN_NANOS) {
+        UUID playerId = player.getUniqueId();
+        if (incoming.type() == PacketType.HELLO) {
+            if (incoming.payload().length != 0) return;
+            long now = System.nanoTime();
+            Long previous = lastHelloAt.get(playerId);
+            if (previous != null && now - previous < HELLO_COOLDOWN_NANOS) return;
+            lastHelloAt.put(playerId, now);
+            connectedClients.add(playerId);
+            clientModules.remove(playerId);
+            try {
+                byte[] response = PacketEnvelopeCodec.encode(
+                        new PacketEnvelope(ProtocolVersion.CURRENT, PacketType.HANDSHAKE, new byte[0]));
+                player.sendPluginMessage(this, CHANNEL, response);
+            } catch (IOException exception) {
+                getLogger().warning("Could not encode AETHERIUM handshake: " + exception.getMessage());
+            }
             return;
         }
-        lastHelloAt.put(player.getUniqueId(), now);
 
-        try {
-            byte[] response = PacketEnvelopeCodec.encode(
-                    new PacketEnvelope(ProtocolVersion.CURRENT, PacketType.HANDSHAKE, new byte[0]));
-            player.sendPluginMessage(this, CHANNEL, response);
-        } catch (IOException exception) {
-            getLogger().warning("Could not encode AETHERIUM handshake: " + exception.getMessage());
+        if (incoming.type() == PacketType.MODULES_ANNOUNCE && connectedClients.contains(playerId)
+                && !clientModules.containsKey(playerId)) {
+            try {
+                List<ModuleInfo> announced = ModuleListCodec.decode(incoming.payload());
+                clientModules.put(playerId, announced);
+                sendServerModules(player);
+                getLogger().fine("Received " + announced.size() + " client module descriptors from " + playerId);
+            } catch (IOException | RuntimeException exception) {
+                getLogger().fine("Rejected invalid AETHERIUM module announcement from " + playerId
+                        + ": " + exception.getMessage());
+            }
         }
     }
 }
