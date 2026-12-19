@@ -41,7 +41,7 @@ Cada módulo se identifica con un ID único:
 - `aetherium:npc-life`
 - `aetherium:entities`
 - `aetherium:visuals`
-- `aetherium:3d`
+- `aetherium:threed`
 - `aetherium:ai`
 
 El descriptor declara versión del módulo, plataforma, rango de Core API y dependencias reales. No declarar dependencias ficticias entre proyectos.
