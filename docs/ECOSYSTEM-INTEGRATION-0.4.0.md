@@ -11,7 +11,7 @@ Cada módulo usa un ID namespaced estable:
 - `aetherium:npc-life` — Paper.
 - `aetherium:entities` — Paper y Fabric.
 - `aetherium:visuals` — Fabric cliente.
-- `aetherium:3d` — Fabric cliente.
+- `aetherium:threed` — Fabric cliente.
 - `aetherium:ai` — servicio Paper opcional.
 
 Los resource packs se registran como recursos pasivos mediante manifiestos; nunca como módulos ejecutables.
