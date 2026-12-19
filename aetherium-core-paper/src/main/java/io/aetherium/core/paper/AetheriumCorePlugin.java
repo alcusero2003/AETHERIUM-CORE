@@ -31,6 +31,7 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
     private static final long HELLO_COOLDOWN_NANOS = 1_000_000_000L;
     private final Map<UUID, Long> lastHelloAt = new ConcurrentHashMap<>();
     private final Set<UUID> connectedClients = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Long> lastModuleAnnouncementAt = new ConcurrentHashMap<>();
     private final Map<UUID, List<ModuleInfo>> clientModules = new ConcurrentHashMap<>();
     private ModuleManager moduleManager;
     private AetheriumAiBridge aiBridge;
@@ -88,6 +89,7 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
         lastHelloAt.clear();
         connectedClients.clear();
+        lastModuleAnnouncementAt.clear();
         clientModules.clear();
         aiBridge = null;
         getLogger().info("AETHERIUM Core disabled.");
@@ -105,6 +107,7 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
         UUID playerId = event.getPlayer().getUniqueId();
         lastHelloAt.remove(playerId);
         connectedClients.remove(playerId);
+        lastModuleAnnouncementAt.remove(playerId);
         clientModules.remove(playerId);
     }
 
@@ -155,6 +158,7 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
             if (previous != null && now - previous < HELLO_COOLDOWN_NANOS) return;
             lastHelloAt.put(playerId, now);
             connectedClients.add(playerId);
+            lastModuleAnnouncementAt.remove(playerId);
             clientModules.remove(playerId);
             try {
                 byte[] response = PacketEnvelopeCodec.encode(
@@ -168,6 +172,10 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
 
         if (incoming.type() == PacketType.MODULES_ANNOUNCE && connectedClients.contains(playerId)
                 && !clientModules.containsKey(playerId)) {
+            long now = System.nanoTime();
+            Long previous = lastModuleAnnouncementAt.get(playerId);
+            if (previous != null && now - previous < HELLO_COOLDOWN_NANOS) return;
+            lastModuleAnnouncementAt.put(playerId, now);
             try {
                 List<ModuleInfo> announced = ModuleListCodec.decode(incoming.payload());
                 clientModules.put(playerId, announced);
