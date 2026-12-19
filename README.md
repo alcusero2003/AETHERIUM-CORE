@@ -1,52 +1,62 @@
-# AETHERIUM-CORE 0.3.0
+# AETHERIUM-CORE 0.4.0
 
-Base modular universal para todo el ecosistema AETHERIUM: plugins Paper, mods Fabric, herramientas de cliente y manifiestos de recursos.
+Centro de conexión modular del ecosistema AETHERIUM para Minecraft Java 1.21.4, Paper, Fabric y Java 21.
 
-## Plataforma
-- Minecraft Java 1.21.4
-- Java 21
-- Plugin Paper para el servidor
-- Mod puente Fabric para el cliente
-- Contratos compartidos independientes de las plataformas
+## Responsabilidades
+- Registro y ciclo de vida de módulos Paper y Fabric.
+- Validación de IDs, versiones SemVer, plataformas y dependencias.
+- Descubrimiento de módulos registrados y diagnóstico con `/aetherium modules`.
+- Protocolo común Paper–Fabric con handshake versionado.
+- Integración opcional con AETHERIUM-AI.
+- Contratos y manifiesto del ecosistema para plugins, mods cliente y resource packs.
 
-## Módulos internos
-| Módulo | Función |
-| --- | --- |
-| `aetherium-api` | Contratos neutrales, registro y ciclo de vida de módulos |
-| `aetherium-protocol` | Versión, envoltura y validación de paquetes |
-| `aetherium-core-paper` | Plugin Paper y transporte del servidor |
-| `aetherium-fabric` | Mod Fabric y transporte del cliente |
+CORE coordina los módulos; no absorbe sus sistemas de juego. Cada proyecto conserva sus propias funciones y su autoridad.
 
-Los plugins y mods de juego siguen en repositorios independientes y se integran mediante APIs y contratos versionados.
+## Proyectos conectables
+| Proyecto | Plataforma | ID de módulo |
+|---|---|---|
+| AETHERIUM-WORLDS | Paper | `aetherium:worlds` |
+| AETHERIUM-MOTD | Paper | `aetherium:motd` |
+| AETHERIUM-CHARACTERS | Paper | `aetherium:characters` |
+| AETHERIUM NPC LIFE | Paper | `aetherium:npc-life` |
+| AETHERIUM-ENTIDADES | Paper + Fabric | `aetherium:entities` |
+| AETHERIUM-VISUALS | Fabric client | `aetherium:visuals` |
+| AETHERIUM-3D | Fabric client | `aetherium:3d` |
+| AETHERIUM-AI | Paper service | `aetherium:ai` |
+| AETHERIUM-WORLDS Resource Pack | Resource pack | metadatos pasivos |
 
-## Integración AETHERIUM-AI 0.3.0
-CORE detecta opcionalmente el plugin `AetheriumAI` mediante Bukkit ServicesManager y un puente compatible con classloaders separados. No empaqueta ni duplica las clases AI.
-- `/aetherium status`: muestra versión de CORE y estado de detección de AI.
-- `/aetherium ai analyze <consulta>`: envía una solicitud local de solo lectura a AI.
-- Permiso `aetherium.ai.use`: por defecto, operadores.
-- Si AI no está instalado o falla, CORE arranca y funciona de forma independiente.
+El catálogo completo está en `aetherium-ecosystem.yml`. La presencia en el catálogo identifica un módulo objetivo; solo se considera conectado en runtime cuando su adaptador se registra correctamente.
 
-El contexto expuesto a AI se limita al nombre/versión del servidor y cantidad de jugadores conectados. La IA solo puede analizar; no modifica mundo, inventarios, economía, permisos ni archivos. La auditoría de esta fase es en memoria y deberá migrarse a almacenamiento duradero antes de producción.
+## Integración Paper
+Los plugins de módulo detectan CORE de forma opcional, obtienen `ModuleRegistry` desde Bukkit ServicesManager, registran un `AetheriumModule` y lo desregistran al apagarse. CORE expone el registro a través de `ModuleRegistry`; el ciclo de vida valida dependencias y evita ciclos. Los módulos siguen funcionando en modo independiente si CORE no está instalado.
 
-## Autoridad y seguridad
-- Paper es la autoridad de dinero, inventarios, daño, combate, progresión, permisos, diplomacia, NPC y persistencia.
-- Fabric presenta UI, modelos, animaciones y efectos; no decide resultados del servidor.
-- Los resource packs son datos pasivos y nunca ejecutan código.
-- La falta de un módulo opcional no debe impedir el arranque de los demás.
+## Integración Fabric
+Los mods cliente detectan el mod `aetherium` de forma opcional y registran su módulo mediante `AetheriumFabricClient.registerModule(...)`. Se limitan a presentación y solicitudes; Paper conserva autoridad sobre el estado del juego. El cliente sigue funcionando sin CORE.
 
-## Compilación y verificación
-Requiere JDK 21 y Gradle 8.12.1.
+## Protocolo
+- Canal común: `aetherium:main`.
+- Handshake Paper–Fabric versionado.
+- Sobre binario acotado, validación de cabecera y payload.
+- Los mensajes de aplicación requieren tipos y DTOs versionados; no se aceptan acciones sensibles sin validación Paper.
+
+## Comandos
+- `/aetherium status`: estado de CORE, AI y cantidad de módulos Paper registrados.
+- `/aetherium modules`: lista módulos Paper registrados y su estado.
+- `/aetherium ai analyze <consulta>`: análisis local opcional de solo lectura.
+
+## Seguridad y autoridad
+- Paper es la autoridad de dinero, inventarios, daño, combate, progresión, permisos, NPC y persistencia.
+- Fabric presenta HUD, menús, modelos, animaciones y efectos.
+- Resource packs son datos pasivos y nunca ejecutan código.
+- Módulos opcionales ausentes o incompatibles no deben impedir el arranque del resto.
+- No se escanean carpetas ni se cargan JAR arbitrarios; el registro es explícito.
+- IA analiza y recomienda; no ejecuta acciones sensibles sin autorización independiente.
+
+## Compilación
+Requiere JDK 21 y Gradle 8.12.1:
 
 ```bash
 gradle clean build verifyDistributables --no-daemon
 ```
 
-GitHub Actions compila, ejecuta pruebas y comprueba el contenido de los JAR Paper y Fabric. La compilación CI no sustituye una prueba en un servidor y cliente Minecraft reales.
-
-## Estado
-- Implementados: estructura multi-módulo, handshake Paper-Fabric, codec binario acotado, gestor API con compatibilidad SemVer, registro incremental, rollback y desregistro seguro.
-- 0.3.0: detección del servicio AI opcional, comando de estado y análisis local de solo lectura desde Paper.
-- Pendiente: prueba de integración en servidor real, registro runtime de manifiestos, negociación ampliada de capacidades y publicación Maven pública.
-- No se habilita carga arbitraria de JARs ni ejecución de código desde resource packs.
-
-Consulta `docs/MODULE-INTEGRATION-CONTRACTS.md`, `docs/ARCHITECTURE.md`, `docs/API-CONTRACTS.md`, `docs/REGISTERING-MODULES.md`, `docs/NETWORK-PROTOCOL.md`, `docs/MODULE-DEPENDENCIES.md`, `docs/COMPATIBILITY.md` y `docs/UNIVERSAL-PROJECTS.md`.
+GitHub Actions compila y prueba los módulos Paper/Fabric y verifica los JAR. La CI no sustituye una prueba en un servidor y cliente Minecraft reales.
