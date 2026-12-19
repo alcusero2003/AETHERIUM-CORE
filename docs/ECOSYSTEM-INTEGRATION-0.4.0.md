@@ -35,11 +35,11 @@ El módulo no debe declararse dependiente de otro módulo si no necesita realmen
 Los módulos Fabric solo presentan información y envían solicitudes. Paper valida cualquier acción que modifique estado del juego.
 
 ## Protocolo y canales
-- `aetherium:main`: handshake y transporte común Paper–Fabric.
+- `aetherium:main`: handshake y negociación de módulos Paper–Fabric (protocolo 1.1).
 - `aetherium:world_theme`: canal legado de tema visual de WORLDS, que se mantiene durante la migración.
 - `aetherium:open_menu`: canal legado de apertura de menú; debe migrarse al protocolo común en una revisión posterior, sin romper clientes existentes.
 
-No se deben cambiar o reutilizar IDs de mensajes existentes. Los nuevos payloads deben tener versión, límites, validación y rate limit.
+No se deben cambiar o reutilizar IDs de mensajes existentes. Los mensajes `MODULES_ANNOUNCE` y `MODULES_ACK` intercambian IDs/versiones de módulos tras el handshake. Los nuevos payloads deben tener versión, límites, validación y rate limit.
 
 ## Compatibilidad
 - Minecraft 1.21.4 y Java 21.
