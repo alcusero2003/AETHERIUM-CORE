@@ -1,53 +1,56 @@
 # Protocolo de red Paper–Fabric
 
-Estado: handshake mínimo implementado; los mensajes de aplicación siguen pendientes.
+Estado: handshake y negociación de módulos implementados en protocolo 1.1.
 
 ## 1. Transporte
-
 - Paper registra el canal de plugin messaging `aetherium:main`.
-- Fabric 1.21.4 registra un Custom Payload de juego con el mismo identificador.
+- Fabric 1.21.4 registra el Custom Payload de juego con el mismo identificador.
 - El canal viaja asociado a la conexión de cada jugador; no es un bus entre servidores.
 - El transporte solo envuelve bytes. El formato compartido vive en `aetherium-protocol`.
 
 ## 2. Sobre binario
-
-Cada mensaje utiliza el mismo sobre binario:
-
 | Campo | Tamaño | Descripción |
-| --- | ---: | --- |
+|---|---:|---|
 | Magic | 4 bytes | ASCII `AETH` |
-| Major | 1 byte | Versión mayor del protocolo |
-| Minor | 1 byte | Versión menor del protocolo |
-| Type | 1 byte | Identificador estable del mensaje |
+| Major | 1 byte | Versión mayor |
+| Minor | 1 byte | Versión menor |
+| Type | 1 byte | Identificador estable |
 | Length | 4 bytes | Longitud del payload |
-| Payload | variable | Datos específicos del mensaje |
+| Payload | variable | Datos específicos |
 
-Límite actual del payload: 16 KiB. Se rechazan tamaños inconsistentes, cabeceras inválidas y tipos desconocidos.
+Límite del payload: 16 KiB. Se rechazan tamaños inconsistentes, cabeceras inválidas y tipos desconocidos.
 
-## 3. Handshake implementado
+## 3. Handshake y registro de módulos
+1. Fabric envía `HELLO` (tipo 1) con protocolo 1.1.
+2. Paper valida cabecera, tamaño y versión mayor; aplica límite de frecuencia por jugador.
+3. Paper responde `HANDSHAKE` (tipo 2).
+4. Tras recibirlo, Fabric envía `MODULES_ANNOUNCE` (tipo 6) con los IDs y versiones de los módulos cliente registrados localmente.
+5. Paper valida y guarda esa lista como metadatos informativos de esa conexión.
+6. Paper responde `MODULES_ACK` (tipo 7) con los módulos Paper disponibles en el servidor.
+7. Fabric expone el resultado para que la UI pueda ocultar o mostrar funciones compatibles.
 
-1. Al entrar al mundo, Fabric envía `HELLO` con protocolo 1.0.
-2. Paper valida cabecera, tamaño, tipo y versión mayor.
-3. Paper limita la frecuencia de HELLO por jugador y responde `HANDSHAKE`.
-4. Fabric marca la conexión como compatible al recibir una respuesta válida.
-5. Al desconectarse, Fabric borra el estado del handshake.
+El registro del cliente nunca otorga permisos ni autoridad. Los IDs anunciados por Fabric son una declaración del cliente y no prueban que el servidor tenga un módulo o que el jugador pueda ejecutar acciones.
 
-El handshake confirma compatibilidad básica del protocolo; todavía no autentica módulos externos ni negocia capacidades.
-
-## 4. Tipos reservados
-
+## 4. Tipos de mensaje
 - `HELLO` (1): anuncio inicial del cliente.
 - `HANDSHAKE` (2): respuesta del servidor.
-- `PLAYER_SNAPSHOT` (3): reservado para estado visible autorizado.
-- `UI_ACTION` (4): reservado para solicitudes de interfaz.
-- `SYNC_RESPONSE` (5): reservado para respuestas de sincronización.
+- `PLAYER_SNAPSHOT` (3): reservado.
+- `UI_ACTION` (4): reservado.
+- `SYNC_RESPONSE` (5): reservado.
+- `MODULES_ANNOUNCE` (6): módulos cliente presentes.
+- `MODULES_ACK` (7): módulos Paper registrados en servidor.
 
-Los tipos 3–5 no están habilitados todavía.
+La lista de módulos está limitada a 64 entradas; IDs y versiones se validan, los duplicados se rechazan y el payload está acotado.
 
-## 5. Reglas de seguridad
+## 5. Compatibilidad
+- La versión mayor 1 se mantiene compatible: clientes antiguos pueden completar el handshake y simplemente no anuncian módulos.
+- Un servidor antiguo puede ignorar los nuevos tipos 6 y 7; la conexión básica sigue funcionando.
+- Los clientes y servidores comparan la versión mayor y no dependen de que coincida la versión menor.
+- Al desconectarse, se elimina el registro de módulos del jugador.
 
-- El servidor es la autoridad sobre dinero, inventario, progreso y recompensas.
-- Rechazar mensajes desconocidos, malformados o fuera de límite.
+## 6. Seguridad
+- La lista de módulos cliente solo sirve para presentación y negociación de capacidades.
+- Paper sigue siendo autoridad sobre dinero, inventario, progreso, daño y recompensas.
+- Rechazar mensajes desconocidos, malformados, duplicados o fuera de límite.
 - Aplicar límites de frecuencia a solicitudes del cliente.
-- Cada acción futura debe validar permisos, estado, distancia y requisitos en Paper.
 - No enviar secretos ni datos de otros jugadores que el destinatario no deba conocer.

@@ -1,0 +1,53 @@
+schemaVersion: 1
+ecosystem: AETHERIUM
+core:
+  id: aetherium:core
+  version: 0.4.0
+  apiVersion: 0.4.0
+  protocol:
+    channel: aetherium:main
+    major: 1
+    minor: 1
+platforms:
+  minecraft: "1.21.4"
+  java: "21"
+  paper: "1.21.4"
+  fabricLoader: ">=0.16.10"
+modules:
+  - id: aetherium:worlds
+    repository: alcusero2003/AETHERIUM-WORLDS
+    platforms: [paper]
+    integration: optional
+  - id: aetherium:motd
+    repository: alcusero2003/AETHERIUM-MOTD
+    platforms: [paper]
+    integration: optional
+  - id: aetherium:characters
+    repository: alcusero2003/AETHERIUM-CHARACTERS
+    platforms: [paper]
+    integration: optional
+  - id: aetherium:npc-life
+    repository: alcusero2003/Aetherium-NPC-LIFE
+    platforms: [paper]
+    integration: optional
+  - id: aetherium:entities
+    repository: alcusero2003/Aetherium-entidades
+    platforms: [paper, fabric]
+    integration: optional
+  - id: aetherium:visuals
+    repository: alcusero2003/AETHERIUM-VISUALS
+    platforms: [fabric]
+    integration: optional
+  - id: aetherium:threed
+    repository: alcusero2003/Aetherium-3D
+    platforms: [fabric]
+    integration: optional
+  - id: aetherium:ai
+    repository: alcusero2003/AETHERIUM-AI
+    platforms: [paper]
+    integration: optional
+resources:
+  - id: aetherium:worlds-resource-pack
+    repository: alcusero2003/AETHERIUM-WORLDS
+    type: resource-pack
+    integration: metadata-only

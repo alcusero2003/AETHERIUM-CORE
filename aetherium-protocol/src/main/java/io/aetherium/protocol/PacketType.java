@@ -6,7 +6,9 @@ public enum PacketType {
     HANDSHAKE(2),
     PLAYER_SNAPSHOT(3),
     UI_ACTION(4),
-    SYNC_RESPONSE(5);
+    SYNC_RESPONSE(5),
+    MODULES_ANNOUNCE(6),
+    MODULES_ACK(7);
 
     private final int wireId;
 

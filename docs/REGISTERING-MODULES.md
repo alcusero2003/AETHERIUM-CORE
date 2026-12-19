@@ -1,111 +1,60 @@
 # Registro de módulos externos
 
-Este documento define cómo se conectarán los futuros repositorios de módulos. No crea ni publica ningún módulo de juego.
+## Principios
+- Cada módulo conserva su repositorio, funciones y ciclo de versión.
+- La integración con CORE es opcional: el módulo debe arrancar y conservar sus funciones esenciales sin CORE.
+- Cada módulo declara un ID namespaced estable, versión SemVer, plataforma y rango de Core API.
+- Paper conserva la autoridad de juego; Fabric presenta información y envía solicitudes; los packs son datos pasivos.
 
-## Reglas comunes
-
-- Cada módulo implementa `AetheriumModule`.
-- El ID debe ser único y puede usar namespace, por ejemplo `aetherium:economy`.
-- La versión debe ser SemVer estricto `MAJOR.MINOR.PATCH`.
-- El descriptor declara plataforma, rango de Core API y dependencias.
-- Las reglas de dinero, permisos, progreso, inventario y recompensas siguen siendo autoritativas en Paper.
-- Un módulo Fabric cliente se limita a interfaz, presentación y solicitudes al servidor. Nunca decide el resultado de una operación sensible.
-
-## Paper: plugin independiente
-
-El `plugin.yml` del futuro módulo debe declarar una dependencia dura del Core:
+## Paper: plugin opcional
+El `plugin.yml` declara CORE como dependencia blanda para que, si está instalado, cargue antes que el módulo:
 
 ```yaml
-name: AetheriumEconomy
-main: io.aetherium.economy.EconomyPlugin
-version: 0.1.0
-api-version: '1.21'
-depend:
+softdepend:
   - AetheriumCore
 ```
 
-Ejemplo de integración:
+El plugin detecta `AetheriumCore` mediante PluginManager. Si está disponible, accede al `ModuleRegistry` publicado por Bukkit ServicesManager y registra un descriptor con plataforma PAPER. Si no está instalado o la API es incompatible, omite el registro y continúa funcionando de forma independiente.
 
-```java
-public final class EconomyPlugin extends JavaPlugin implements AetheriumModule {
-    private ModuleRegistry manager;
+Los adaptadores de esta generación pueden usar reflexión contra el classloader de CORE, evitando empaquetar clases duplicadas o requerir un artefacto API separado. La conexión se desregistra en `onDisable`.
 
-    @Override
-    public void onEnable() {
-        manager = getServer().getServicesManager().load(ModuleRegistry.class);
-        if (manager == null) {
-            throw new IllegalStateException("AetheriumCore module service is unavailable");
-        }
-        manager.register(this);
-        manager.enableAll();
-    }
-
-    @Override
-    public void onDisable() {
-        if (manager != null) {
-            manager.unregister(this);
-        }
-    }
-
-    @Override
-    public ModuleDescriptor descriptor() {
-        return new ModuleDescriptor(
-            "aetherium:economy",
-            "0.1.0",
-            ModulePlatform.PAPER,
-            "^0.1.0",
-            List.of()
-        );
-    }
-}
-```
-
-Si un módulo depende de otro plugin-módulo, su `plugin.yml` también debe declarar la dependencia Paper correspondiente. El descriptor AETHERIUM sigue siendo obligatorio: el gestor comprueba la versión y el orden lógico.
-
-## Fabric: mod cliente independiente
-
-El `fabric.mod.json` debe declarar dependencia del Core:
+## Fabric: mod cliente opcional
+El `fabric.mod.json` recomienda CORE sin convertirlo en dependencia obligatoria:
 
 ```json
 {
-  "schemaVersion": 1,
-  "id": "aetherium_economy_client",
-  "version": "0.1.0",
-  "environment": "client",
-  "entrypoints": {
-    "client": ["io.aetherium.economy.EconomyClient"]
-  },
-  "depends": {
-    "aetherium": "*",
-    "fabricloader": ">=0.16.10",
-    "minecraft": "~1.21.4",
-    "java": ">=21"
+  "recommends": {
+    "aetherium": ">=0.4.0"
   }
 }
 ```
 
-Ejemplo de entrypoint:
+El mod comprueba `FabricLoader.isModLoaded("aetherium")`. Si está instalado, obtiene el entrypoint de CORE y registra un módulo FABRIC mediante `AetheriumFabricClient.registerModule(...)`. Si CORE no está presente, inicializa sus pantallas, HUD, renderizadores y efectos con normalidad.
 
-```java
-public final class EconomyClient implements ClientModInitializer {
-    @Override
-    public void onInitializeClient() {
-        AetheriumFabricClient.registerModule(new EconomyClientModule());
-    }
-}
-```
+El registro se retira al cerrar el cliente. Los mods cliente no deciden dinero, daño, inventarios, permisos, recompensas ni progresión.
 
-El módulo cliente declara `ModulePlatform.FABRIC`. Su `onEnable` registra pantallas, HUD o renderizado. La lógica sensible y los datos definitivos llegan desde Paper mediante contratos de protocolo que se definirán para cada sistema.
+## Descriptor
+Cada módulo se identifica con un ID único:
+- `aetherium:worlds`
+- `aetherium:motd`
+- `aetherium:characters`
+- `aetherium:npc-life`
+- `aetherium:entities`
+- `aetherium:visuals`
+- `aetherium:threed`
+- `aetherium:ai`
+
+El descriptor declara versión del módulo, plataforma, rango de Core API y dependencias reales. No declarar dependencias ficticias entre proyectos.
 
 ## Orden, errores y apagado
-
-- El Core valida IDs, versiones, plataforma, dependencias y ciclos antes de activar.
-- Las dependencias se activan antes que sus consumidores.
+- CORE valida IDs, versiones, plataforma, dependencias y ciclos.
+- Las dependencias presentes se activan antes que sus consumidores.
 - Una activación fallida revierte los módulos activados en esa operación.
-- En Paper, el plugin propietario debe llamar `unregister(this)` en `onDisable`; esto desactiva el módulo y evita dejar referencias registradas.
-- En Fabric, el Core desactiva los módulos registrados al cerrar el cliente.
-- No hay carga dinámica de JAR, hot reload ni descubrimiento automático por carpetas.
+- Cada adaptador llama a `unregister` al apagarse.
+- No hay carga dinámica de JAR, hot reload ni escaneo de carpetas.
+
+## Resource packs
+Los packs se identifican mediante manifiestos y versiones/hash. No implementan `AetheriumModule`, no reciben permisos y nunca ejecutan código.
 
 ## Estado
-
-Estos son contratos de integración preparados en AETHERIUM-CORE. Antes de crear el primer módulo real todavía hay que publicar los artefactos Maven API/protocolo para que sus repositorios puedan compilar contra una dependencia estable y reproducible.
+CORE 0.4.0 incorpora snapshots inmutables del registro y el comando `/aetherium modules`. Cada proyecto externo debe tener su adaptador probado antes de considerarse conectado en runtime.

@@ -43,6 +43,12 @@ public final class ModuleManager implements ModuleRegistry {
         states.put(id, ModuleState.DISCOVERED);
     }
 
+    /** Returns immutable descriptors in registration order for diagnostics and discovery. */
+    @Override
+    public synchronized List<ModuleDescriptor> descriptors() {
+        return modules.values().stream().map(AetheriumModule::descriptor).toList();
+    }
+
     /** Validates platform, Core API and dependency versions, then returns a stable topological order. */
     public synchronized List<ModuleDescriptor> validateAndOrder() {
         Map<String, Integer> marks = new HashMap<>();
@@ -163,7 +169,6 @@ public final class ModuleManager implements ModuleRegistry {
             }
         }
     }
-
 
     /**
      * Unregisters a module provider. Active modules are disabled first.

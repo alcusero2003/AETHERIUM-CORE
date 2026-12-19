@@ -3,7 +3,7 @@
   "id": "aetherium",
   "version": "${version}",
   "name": "AETHERIUM Core Bridge",
-  "description": "Client bridge for the AETHERIUM server platform.",
+  "description": "Client bridge and module registry for the AETHERIUM ecosystem.",
   "environment": "client",
   "entrypoints": { "client": ["io.aetherium.core.fabric.AetheriumFabricClient"] },
   "depends": {

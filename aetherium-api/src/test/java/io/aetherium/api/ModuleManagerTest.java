@@ -168,4 +168,22 @@ class ModuleManagerTest {
         assertEquals(List.of("+base", "+addon", "-addon", "-base"), events);
         assertThrows(IllegalArgumentException.class, () -> manager.stateOf("base"));
     }
+
+    @Test
+    void exposesImmutableSnapshotOfRegisteredModuleDescriptors() {
+        List<String> events = new ArrayList<>();
+        ModuleManager manager = new ModuleManager(ModulePlatform.PAPER, "0.4.0", LOGGER);
+        manager.register(module("aetherium:worlds", List.of(), events));
+
+        List<ModuleDescriptor> descriptors = manager.descriptors();
+        assertEquals(List.of("aetherium:worlds"),
+                descriptors.stream().map(ModuleDescriptor::id).toList());
+        assertThrows(UnsupportedOperationException.class, descriptors::clear);
+
+        manager.register(module("aetherium:motd", List.of(), events));
+        assertEquals(List.of("aetherium:worlds"),
+                descriptors.stream().map(ModuleDescriptor::id).toList());
+        assertEquals(List.of("aetherium:worlds", "aetherium:motd"),
+                manager.descriptors().stream().map(ModuleDescriptor::id).toList());
+    }
 }
