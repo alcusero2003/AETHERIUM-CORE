@@ -6,7 +6,7 @@ Centro de conexión modular del ecosistema AETHERIUM para Minecraft Java 1.21.4,
 - Registro y ciclo de vida de módulos Paper y Fabric.
 - Validación de IDs, versiones SemVer, plataformas y dependencias.
 - Descubrimiento de módulos registrados y diagnóstico con `/aetherium modules`.
-- Protocolo común Paper–Fabric con handshake versionado.
+- Protocolo común Paper–Fabric con handshake y negociación de módulos (1.1).
 - Integración opcional con AETHERIUM-AI.
 - Contratos y manifiesto del ecosistema para plugins, mods cliente y resource packs.
 
@@ -21,7 +21,7 @@ CORE coordina los módulos; no absorbe sus sistemas de juego. Cada proyecto cons
 | AETHERIUM NPC LIFE | Paper | `aetherium:npc-life` |
 | AETHERIUM-ENTIDADES | Paper + Fabric | `aetherium:entities` |
 | AETHERIUM-VISUALS | Fabric client | `aetherium:visuals` |
-| AETHERIUM-3D | Fabric client | `aetherium:3d` |
+| AETHERIUM-3D | Fabric client | `aetherium:threed` |
 | AETHERIUM-AI | Paper service | `aetherium:ai` |
 | AETHERIUM-WORLDS Resource Pack | Resource pack | metadatos pasivos |
 
