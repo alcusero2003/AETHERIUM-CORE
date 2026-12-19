@@ -123,7 +123,16 @@ public final class AetheriumFabricClient implements ClientModInitializer {
     public static void registerModule(AetheriumModule module) {
         ModuleRegistry manager = getModuleManager();
         manager.register(module);
-        manager.enableAll();
+        try {
+            manager.enableAll();
+        } catch (RuntimeException failure) {
+            try {
+                manager.unregister(module);
+            } catch (RuntimeException cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
+        }
     }
 
     /** Unregister a module when its owning integration is shut down. */
