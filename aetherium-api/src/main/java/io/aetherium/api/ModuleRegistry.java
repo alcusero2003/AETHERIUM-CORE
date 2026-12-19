@@ -12,4 +12,12 @@ public interface ModuleRegistry {
     void disableAll();
     ModuleState stateOf(String moduleId);
     Map<String, ModuleState> states();
+
+    /**
+     * Returns immutable descriptors for every module currently registered on
+     * this runtime. The default keeps binary compatibility with older providers.
+     */
+    default List<ModuleDescriptor> descriptors() {
+        return List.of();
+    }
 }
