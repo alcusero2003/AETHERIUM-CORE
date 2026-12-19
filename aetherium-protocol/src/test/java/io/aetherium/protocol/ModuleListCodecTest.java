@@ -17,9 +17,6 @@ class ModuleListCodecTest {
 
     @Test
     void rejectsDuplicateModuleIds() throws IOException {
-        byte[] duplicate = ModuleListCodec.encode(List.of(
-                new ModuleInfo("aetherium:visuals", "0.38.0"),
-                new ModuleInfo("aetherium:3d", "0.2.1")));
         // Re-encode an explicit duplicate through the decoder's wire representation.
         byte[] first = ModuleListCodec.encode(List.of(new ModuleInfo("aetherium:visuals", "0.38.0")));
         byte[] malformed = new byte[first.length * 2 - 1];
@@ -27,7 +24,6 @@ class ModuleListCodecTest {
         System.arraycopy(first, 1, malformed, 1, first.length - 1);
         System.arraycopy(first, 1, malformed, first.length, first.length - 1);
         assertThrows(IOException.class, () -> ModuleListCodec.decode(malformed));
-        assertNotNull(duplicate);
     }
 
     @Test
