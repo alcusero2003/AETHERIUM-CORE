@@ -25,18 +25,35 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
     private static final long HELLO_COOLDOWN_NANOS = 1_000_000_000L;
     private final Map<UUID, Long> lastHelloAt = new ConcurrentHashMap<>();
     private ModuleManager moduleManager;
+    private AetheriumAiBridge aiBridge;
 
     @Override
     public void onEnable() {
-        moduleManager = new ModuleManager(ModulePlatform.PAPER, "0.1.0", getLogger());
+        String coreVersion = getDescription().getVersion();
+        moduleManager = new ModuleManager(ModulePlatform.PAPER, coreVersion, getLogger());
         getServer().getServicesManager().register(
                 ModuleRegistry.class, moduleManager, this, ServicePriority.Normal);
         moduleManager.enableAll();
 
+        aiBridge = new AetheriumAiBridge(this);
+        if (aiBridge.refresh()) {
+            getLogger().info("AETHERIUM-AI service discovered and connected.");
+        } else {
+            getLogger().info("AETHERIUM-AI not present; continuing in standalone mode.");
+        }
+
+        if (getCommand("aetherium") != null) {
+            AetheriumCoreCommand executor = new AetheriumCoreCommand(this, aiBridge);
+            getCommand("aetherium").setExecutor(executor);
+            getCommand("aetherium").setTabCompleter(executor);
+        } else {
+            getLogger().severe("Command 'aetherium' is missing from plugin.yml");
+        }
+
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getMessenger().registerIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().registerOutgoingPluginChannel(this, CHANNEL);
-        getLogger().info("AETHERIUM Core 0.1.0 enabled. Protocol " +
+        getLogger().info("AETHERIUM Core " + coreVersion + " enabled. Protocol " +
                 ProtocolVersion.CURRENT.major() + "." + ProtocolVersion.CURRENT.minor());
     }
 
@@ -49,13 +66,10 @@ public final class AetheriumCorePlugin extends JavaPlugin implements PluginMessa
         getServer().getMessenger().unregisterIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
         lastHelloAt.clear();
+        aiBridge = null;
         getLogger().info("AETHERIUM Core disabled.");
     }
 
-    /**
-     * Entry point for trusted Paper module plugins that declare AetheriumCore
-     * as a hard dependency. Register the module and call enableAll() afterwards.
-     */
     public ModuleRegistry getModuleManager() {
         if (moduleManager == null) {
             throw new IllegalStateException("AETHERIUM Core module manager is not initialized");

@@ -1,12 +1,13 @@
 name: AETHERIUM Core CI
 on:
   push:
-    branches: [ main ]
+    branches: ["**"]
   pull_request:
-    branches: [ main ]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     name: Build all modules (Java 21)
@@ -18,10 +19,23 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.12.1'
+          gradle-version: "8.12.1"
       - name: Compile, test, and verify distributable JARs
-        run: gradle build verifyDistributables --no-daemon
+        run: gradle clean build verifyDistributables verifyProjectManifest --no-daemon
+      - name: Read release version
+        id: release
+        shell: bash
+        run: echo "version=$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)" >> "$GITHUB_OUTPUT"
+      - name: Upload Paper and Fabric Core JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-CORE-${{ steps.release.outputs.version }}
+          path: |
+            aetherium-core-paper/build/libs/*.jar
+            aetherium-fabric/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30

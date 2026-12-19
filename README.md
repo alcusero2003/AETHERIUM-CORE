@@ -1,39 +1,52 @@
-# AETHERIUM-CORE
+# AETHERIUM-CORE 0.3.0
 
-Base modular para la plataforma AETHERIUM.
+Base modular universal para todo el ecosistema AETHERIUM: plugins Paper, mods Fabric, herramientas de cliente y manifiestos de recursos.
 
-## Plataforma objetivo
+## Plataforma
 - Minecraft Java 1.21.4
 - Java 21
 - Plugin Paper para el servidor
-- Mod puente Fabric exclusivo del cliente
-- Sin dependencia obligatoria de GeckoLib ni bibliotecas visuales
+- Mod puente Fabric para el cliente
+- Contratos compartidos independientes de las plataformas
 
-## Módulos internos del Core
+## Módulos internos
 | Módulo | Función |
 | --- | --- |
 | `aetherium-api` | Contratos neutrales, registro y ciclo de vida de módulos |
-| `aetherium-protocol` | Versión, envoltura y validación de paquetes compartidos |
-| `aetherium-core-paper` | Plugin Paper y extremo de transporte del servidor |
-| `aetherium-fabric` | Mod Fabric y extremo de transporte del cliente |
+| `aetherium-protocol` | Versión, envoltura y validación de paquetes |
+| `aetherium-core-paper` | Plugin Paper y transporte del servidor |
+| `aetherium-fabric` | Mod Fabric y transporte del cliente |
 
-Estos cuatro proyectos son las piezas internas del Core, no los futuros plugins de juego. Economía, Razas, Clases, Forja, NPCs y los demás sistemas todavía no están creados.
+Los plugins y mods de juego siguen en repositorios independientes y se integran mediante APIs y contratos versionados.
+
+## Integración AETHERIUM-AI 0.3.0
+CORE detecta opcionalmente el plugin `AetheriumAI` mediante Bukkit ServicesManager y un puente compatible con classloaders separados. No empaqueta ni duplica las clases AI.
+- `/aetherium status`: muestra versión de CORE y estado de detección de AI.
+- `/aetherium ai analyze <consulta>`: envía una solicitud local de solo lectura a AI.
+- Permiso `aetherium.ai.use`: por defecto, operadores.
+- Si AI no está instalado o falla, CORE arranca y funciona de forma independiente.
+
+El contexto expuesto a AI se limita al nombre/versión del servidor y cantidad de jugadores conectados. La IA solo puede analizar; no modifica mundo, inventarios, economía, permisos ni archivos. La auditoría de esta fase es en memoria y deberá migrarse a almacenamiento duradero antes de producción.
+
+## Autoridad y seguridad
+- Paper es la autoridad de dinero, inventarios, daño, combate, progresión, permisos, diplomacia, NPC y persistencia.
+- Fabric presenta UI, modelos, animaciones y efectos; no decide resultados del servidor.
+- Los resource packs son datos pasivos y nunca ejecutan código.
+- La falta de un módulo opcional no debe impedir el arranque de los demás.
 
 ## Compilación y verificación
 Requiere JDK 21 y Gradle 8.12.1.
 
 ```bash
-gradle build verifyDistributables --no-daemon
+gradle clean build verifyDistributables --no-daemon
 ```
 
-GitHub Actions compila, ejecuta pruebas y comprueba que las bibliotecas compartidas estén incluidas en los JAR distribuibles de Paper y Fabric.
+GitHub Actions compila, ejecuta pruebas y comprueba el contenido de los JAR Paper y Fabric. La compilación CI no sustituye una prueba en un servidor y cliente Minecraft reales.
 
-## Estado de implementación
-- Implementados: estructura multi-módulo, handshake inicial Paper-Fabric, codec binario acotado, gestor API con compatibilidad SemVer, registro incremental, rollback y desregistro seguro.
-- Integración inicial: Paper expone el gestor a plugins dependientes; Fabric expone el gestor a mods cliente dependientes.
-- Verificado por CI: contenido interno de los JAR Paper y Fabric.
-- Pendiente: publicación Maven pública, negociación ampliada de capacidades y pruebas de conexión en servidor/cliente reales.
-- No se han creado aún módulos de juego independientes.
-- Las pruebas de CI no sustituyen una prueba dentro de un servidor Minecraft real.
+## Estado
+- Implementados: estructura multi-módulo, handshake Paper-Fabric, codec binario acotado, gestor API con compatibilidad SemVer, registro incremental, rollback y desregistro seguro.
+- 0.3.0: detección del servicio AI opcional, comando de estado y análisis local de solo lectura desde Paper.
+- Pendiente: prueba de integración en servidor real, registro runtime de manifiestos, negociación ampliada de capacidades y publicación Maven pública.
+- No se habilita carga arbitraria de JARs ni ejecución de código desde resource packs.
 
-Consulta [arquitectura](docs/ARCHITECTURE.md), [contratos API](docs/API-CONTRACTS.md), [registro de módulos externos](docs/REGISTERING-MODULES.md), [protocolo](docs/NETWORK-PROTOCOL.md), [dependencias](docs/MODULE-DEPENDENCIES.md) y [compatibilidad](docs/COMPATIBILITY.md).
+Consulta `docs/MODULE-INTEGRATION-CONTRACTS.md`, `docs/ARCHITECTURE.md`, `docs/API-CONTRACTS.md`, `docs/REGISTERING-MODULES.md`, `docs/NETWORK-PROTOCOL.md`, `docs/MODULE-DEPENDENCIES.md`, `docs/COMPATIBILITY.md` y `docs/UNIVERSAL-PROJECTS.md`.

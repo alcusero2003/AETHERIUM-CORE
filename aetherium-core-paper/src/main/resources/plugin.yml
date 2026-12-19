@@ -2,4 +2,17 @@ name: AetheriumCore
 version: ${version}
 main: io.aetherium.core.paper.AetheriumCorePlugin
 api-version: '1.21'
+softdepend: [AetheriumAI]
 description: Shared foundation and network bridge for AETHERIUM.
+commands:
+  aetherium:
+    description: AETHERIUM Core status and optional AI bridge.
+    usage: /aetherium [status|ai analyze <consulta>]
+    permission: aetherium.core.use
+permissions:
+  aetherium.core.use:
+    description: Allows access to AETHERIUM Core status commands.
+    default: true
+  aetherium.ai.use:
+    description: Allows read-only analysis requests through AETHERIUM-AI.
+    default: op
