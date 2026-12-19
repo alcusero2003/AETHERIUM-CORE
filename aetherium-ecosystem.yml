@@ -7,7 +7,7 @@ core:
   protocol:
     channel: aetherium:main
     major: 1
-    minor: 0
+    minor: 1
 platforms:
   minecraft: "1.21.4"
   java: "21"
@@ -38,7 +38,7 @@ modules:
     repository: alcusero2003/AETHERIUM-VISUALS
     platforms: [fabric]
     integration: optional
-  - id: aetherium:3d
+  - id: aetherium:threed
     repository: alcusero2003/Aetherium-3D
     platforms: [fabric]
     integration: optional
