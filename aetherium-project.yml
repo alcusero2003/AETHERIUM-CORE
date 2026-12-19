@@ -2,7 +2,7 @@ schemaVersion: 1
 id: aetherium-core
 name: AETHERIUM-CORE
 type: core-platform
-version: 0.3.0
+version: 0.4.0
 minecraft: "1.21.4"
 java: ">=21"
 platforms:
@@ -17,5 +17,7 @@ capabilities:
   - network-protocol
   - project-manifests
   - cross-project-module-contracts
+  - module-discovery-snapshots
+  - ecosystem-module-catalog
   - runtime-version-discovery
 resources: []
