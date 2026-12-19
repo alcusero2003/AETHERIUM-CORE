@@ -19,5 +19,6 @@ capabilities:
   - cross-project-module-contracts
   - module-discovery-snapshots
   - ecosystem-module-catalog
+  - client-server-module-negotiation
   - runtime-version-discovery
 resources: []
