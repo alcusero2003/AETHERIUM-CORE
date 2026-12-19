@@ -46,6 +46,10 @@ modules:
     repository: alcusero2003/AETHERIUM-AI
     platforms: [paper]
     integration: optional
+  - id: aetherium:divinidades
+    repository: darcus0esp435-sketch/AETHERIUM-DIVINIDADES-
+    platforms: [paper]
+    integration: optional
 resources:
   - id: aetherium:worlds-resource-pack
     repository: alcusero2003/AETHERIUM-WORLDS
