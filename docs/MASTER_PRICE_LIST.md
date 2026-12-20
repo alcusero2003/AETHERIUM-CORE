@@ -117,3 +117,12 @@ La activación automática requiere aprobación explícita del Arquitecto y prue
 ## Historial
 
 - **0.1.0:** primera propuesta de precios AC y reglas comerciales. Excluye explícitamente los objetos de AETHERIUM-WORLDS de la tienda general.
+
+
+## 8. Integración con AETHERIUM-ECONOMY-AC
+
+- Preparación de importación: [PR #4 — Economy AC 0.11.0](https://github.com/darcus0esp435-sketch/AETHERIUM-ECONOMY-AC/pull/4).
+- Archivo de importación propuesto: `config/catalogs/vanilla-shop-prices.draft.yml`.
+- Estado: borrador desactivado; los precios de esta lista no están cargados como precios activos.
+- La integración requiere precio base por SKU en Economy para que catálogo, cotización y cobro coincidan. La versión 0.10.0 usa actualmente una base uniforme de 3 AC por tienda.
+- La tienda física dedicada de AETHERIUM-WORLDS queda reservada como `aetherium:worlds-special`, con catálogo separado y sin productos cargados.
