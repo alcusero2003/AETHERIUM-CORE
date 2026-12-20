@@ -182,3 +182,100 @@ Cada registro del catálogo final debe incluir:
 | Otros módulos | Pendiente inspección de registros, assets y recetas. |
 
 **Conclusión:** este documento establece el inventario y las reglas. El catálogo de elementos realmente existentes seguirá incompleto hasta completar A1–A5. No se declara ningún objeto personalizado como terminado sin evidencia del repositorio y pruebas.
+
+
+## 10. Auditoría técnica de repositorios — 0.1.1
+
+**Fecha de revisión:** 2026-12-20.  
+**Alcance:** ramas `main` visibles de los repositorios de la cuenta `alcusero2003`. Se inspeccionaron árboles Git y archivos fuente concretos. Esta revisión de código no sustituye pruebas dentro de Minecraft.
+
+### 10.1 Elementos encontrados en AETHERIUM-WORLDS
+
+Estado general: **implementado-sin-prueba** para las definiciones de código/recursos listadas abajo. No se declara verificado en juego.
+
+#### Bloques y materiales registrados en código Paper
+
+| ID | Nombre visible | Familia / uso | Evidencia |
+|---|---|---|---|
+| `aetherium:celestial_soil` | Tierra Celestial | Suelo | AetheriumBlockType |
+| `aetherium:celestial_stone` | Piedra Celestial | Piedra | AetheriumBlockType |
+| `aetherium:celestial_crystal` | Cristal Celestial | Cristal | AetheriumBlockType |
+| `aetherium:aether_copper_ore` | Mena de Auralita | Mena | AetheriumBlockType |
+| `aetherium:aether_diamond_ore` | Mena de Nébularis | Mena | AetheriumBlockType |
+| `aetherium:celestial_depthstone` | Piedra Abisal Celestial | Piedra | AetheriumBlockType |
+| `aetherium:draconic_soil` | Tierra Dracónica | Suelo | AetheriumBlockType |
+| `aetherium:draconic_stone` | Piedra Dracónica | Piedra | AetheriumBlockType |
+| `aetherium:draconic_crystal` | Cristal Dracónico | Cristal | AetheriumBlockType |
+| `aetherium:draconic_gold_ore` | Mena de Vulkarita | Mena | AetheriumBlockType |
+| `aetherium:draconic_core_ore` | Mena de Draconita | Mena | AetheriumBlockType |
+| `aetherium:draconic_depthstone` | Piedra Abisal Dracónica | Piedra | AetheriumBlockType |
+| `aetherium:draconic_lantern` | Farol del Dragón Ancestral | Iluminación | AetheriumBlockType |
+| `aetherium:draconic_wall_lamp` | Antorcha Cabeza de Dragón | Iluminación | AetheriumBlockType |
+| `aetherium:draconic_heart_lamp` | Lámpara Corazón Dracónico | Iluminación | AetheriumBlockType |
+| `aetherium:celestial_marble_bricks` | Ladrillos de Mármol Celestial | Construcción | AetheriumBlockType |
+| `aetherium:celestial_runic_pillar` | Pilar Rúnico Celestial | Decoración/arquitectura | AetheriumBlockType |
+| `aetherium:celestial_jade_pedestal` | Pedestal de Jade Celestial | Decoración | AetheriumBlockType |
+| `aetherium:celestial_sky_lantern` | Farol de los Cielos | Iluminación | AetheriumBlockType |
+| `aetherium:draconic_basalt_bricks` | Ladrillos de Basalto Dracónico | Construcción | AetheriumBlockType |
+| `aetherium:draconic_obsidian_tiles` | Losas de Obsidiana Dracónica | Construcción | AetheriumBlockType |
+| `aetherium:draconic_scale_pillar` | Pilar de Escamas Dracónicas | Decoración/arquitectura | AetheriumBlockType |
+| `aetherium:draconic_ember_brazier` | Brasero de Brasas Dracónicas | Iluminación/decoración | AetheriumBlockType |
+| `aetherium:celestial_nimbus_log` | Tronco del Árbol Nimbo | Madera | AetheriumBlockType |
+| `aetherium:celestial_nimbus_leaves` | Hojas del Árbol Nimbo | Hojas | AetheriumBlockType |
+| `aetherium:draconic_emberwood_log` | Tronco del Árbol Brasaférrea | Madera | AetheriumBlockType |
+| `aetherium:draconic_emberwood_leaves` | Hojas del Árbol Brasaférrea | Hojas | AetheriumBlockType |
+
+**Conteo:** 27 tipos de bloque definidos en el enum Paper. El registro usa Note Block como bloque portador y Custom Model Data para representar los modelos. Esto requiere prueba de colocación, orientación, rotura, drops, persistencia y compatibilidad con Note Blocks vanilla antes de declararlo listo.
+
+#### Materiales refinables
+
+| ID | Mineral / material | Forma en bruto | Lingote |
+|---|---|---|---|
+| `aetherium:auralita` | Auralita | Auralita en bruto | Lingote de Auralita |
+| `aetherium:nebularis` | Nébularis | Nébularis en bruto | Lingote de Nébularis |
+| `aetherium:vulkarita` | Vulkarita | Vulkarita en bruto | Lingote de Vulkarita |
+| `aetherium:draconita` | Draconita | Draconita en bruto | Lingote de Draconita |
+
+El código crea formas en bruto y lingotes, y registra recetas de horno y alto horno. Los IDs anteriores representan familias de material; la implementación actual guarda el ID y la forma en PersistentDataContainer sobre objetos PAPER, no como registros nativos independientes de Minecraft.
+
+#### Herramientas definidas
+
+Hay **20 definiciones**: pico, hacha, pala, azada y espada para cada material (Auralita, Nébularis, Vulkarita y Draconita). El código las construye usando herramientas de netherita como material base, añade atributos/encantamientos y registra recetas shapeless con cuatro lingotes más la herramienta base. Model Data previsto: 3001–3020.
+
+#### Recursos visuales localizados
+
+El Resource Pack contiene modelos de bloque para las familias enumeradas, variantes colgantes de las tres lámparas dracónicas, y modelos de items para cuatro materiales en bruto, cuatro lingotes y veinte herramientas. README del pack indica versión 0.6.1 para Minecraft 1.21.4 / pack format 46.
+
+El README y el código no están completamente sincronizados: el README declara rango de modelos de bloque 1001–1027 y el código calcula el Custom Model Data como 1001 + ordinal para 27 tipos; sin embargo, un comentario en AetheriumBlockRegistry todavía menciona 1001–1015. Corregir ese comentario y verificar todos los JSON/range_dispatch en una tarea posterior.
+
+### 10.2 Entidades y botines
+
+`Aetherium-entidades` contiene un catálogo de diseño con 12 criaturas previstas (seis celestiales y seis dracónicas), pero el catálogo Java inicial solo expone tres definiciones: Zafiriel, Guardián de Mármol y Wyvern de Ceniza. El propio documento de entidades aclara que la lista extensa es diseño, no prueba de mobs registrados. No se añaden drops al inventario confirmado porque no se localizaron tablas de botín completas en esta revisión.
+
+### 10.3 Repositorios inspeccionados y límites
+
+| Repositorio | Hallazgo relevante | Estado de auditoría |
+|---|---|---|
+| AETHERIUM-CORE | API modular Paper/Fabric, protocolo y manifiesto; sin registro de ítems de gameplay localizado en la rama main. | Revisado |
+| AETHERIUM-WORLDS | 27 tipos de bloque, 4 materiales, 20 herramientas y modelos asociados. | Parcial; falta prueba in-game |
+| AETHERIUM-VISUALS | UI, pantallas de catálogo/comercio, iconos y recursos gráficos; no se localizó un registro autoritativo de materiales/bloques en el árbol revisado. | Parcial |
+| AETHERIUM-CHARACTERS | Código de perfil/rangos; no se encontró catálogo de objetos de equipo/consumibles en los archivos inspeccionados. | Pendiente de auditoría funcional |
+| Aetherium-entidades | Catálogo de criaturas de diseño y catálogo Java inicial de tres criaturas. | Parcial |
+| Aetherium-3D | Registro/cargador de assets y modelo de Zafiriel; no es dueño del inventario de bloques/materiales. | Revisado para alcance |
+| Aetherium-NPC-LIFE | Profesiones, comerciantes NPC y sistemas militares; no es dueño del catálogo maestro de materiales. | Revisado para alcance |
+| AETHERIUM-AI | README de alcance; sin implementación de ítems localizada. | Revisado |
+| AETHERIUM-MOTD | Plugin MOTD/emoji; fuera del dominio de objetos. | Revisado |
+
+El árbol visible de la cuenta no incluye un repositorio `Aetherium-Earthbound`. No se debe escribir ni asignar propiedad técnica a ese repositorio hasta confirmar su nombre/propietario/acceso.
+
+### 10.4 Pendientes concretos antes de cerrar el inventario
+
+1. Corregir el comentario desactualizado de Custom Model Data en AetheriumBlockRegistry.
+2. Verificar que los 27 modelos de bloque y los 28 modelos de materiales/herramientas tengan item definitions, blockstates y texturas completas en el pack.
+3. Ejecutar CI/build de WORLDS y validar el ZIP generado; después probar colocación/rotura/drops y persistencia en Paper 1.21.4.
+4. Auditar ramas de desarrollo, no solo `main`, para no omitir trabajo en progreso.
+5. Inspeccionar a fondo NPC-LIFE para separar mercancías de comerciantes de objetos registrados en el servidor.
+6. Auditar Economía y VISUALS en sus ramas de tienda para mapear IDs de catálogo a objetos reales, evitando que una categoría de tienda se confunda con un registro de objeto.
+7. Resolver el repositorio propietario de bloques/materiales (Earthbound u otro nombre confirmado).
+
+**Resultado de esta revisión:** se localizaron 27 tipos de bloque, 4 familias de material con 8 formas (bruto/lingote) y 20 herramientas definidas en código, además de sus modelos asociados en el resource pack. Son elementos presentes en el código/pack inspeccionado, pero todavía **no están certificados como funcionales en una sesión de Minecraft**.
