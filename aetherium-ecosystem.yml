@@ -14,9 +14,10 @@ platforms:
   paper: "1.21.4"
   fabricLoader: ">=0.16.10"
 modules:
+  # alcusero2003
   - id: aetherium:worlds
     repository: alcusero2003/AETHERIUM-WORLDS
-    platforms: [paper]
+    platforms: [paper, fabric]
     integration: optional
   - id: aetherium:motd
     repository: alcusero2003/AETHERIUM-MOTD
@@ -35,9 +36,9 @@ modules:
     platforms: [paper, fabric]
     integration: optional
   - id: aetherium:visuals
-    repository: alcusero2003/AETHERIUM-VISUALS
+    repository: alcusero2003/AETHERIUM-VISUAL
     platforms: [fabric]
-    integration: optional
+    integration: target
   - id: aetherium:threed
     repository: alcusero2003/Aetherium-3D
     platforms: [fabric]
@@ -46,6 +47,51 @@ modules:
     repository: alcusero2003/AETHERIUM-AI
     platforms: [paper]
     integration: optional
+
+  # darcus0esp435-sketch
+  - id: aetherium:economy
+    repository: darcus0esp435-sketch/AETHERIUM-ECONOMY-AC
+    platforms: [paper]
+    integration: optional
+  - id: aetherium:divinities
+    repository: darcus0esp435-sketch/AETHERIUM-DIVINIDADES-
+    platforms: [paper]
+    integration: optional
+  - id: aetherium:rifts
+    repository: darcus0esp435-sketch/AETHERIUM-GRIETAS
+    platforms: [paper]
+    integration: optional
+  - id: aetherium:portals
+    repository: darcus0esp435-sketch/AETHERIUM-PORTALES-DEL-MUNDO-
+    platforms: [paper]
+    integration: optional
+  - id: aetherium:civilizations
+    repository: darcus0esp435-sketch/AETHERIUM-CIVILIZATIONS
+    platforms: [paper]
+    integration: optional
+  - id: aetherium:solo-leveling
+    repository: darcus0esp435-sketch/AETHERIUM-solo-leveling
+    platforms: [paper]
+    integration: optional
+  - id: aetherium:forge
+    repository: darcus0esp435-sketch/AETHERIUM-FORJA
+    platforms: [unverified]
+    integration: pending-api-review
+  - id: aetherium:mobs-levels
+    repository: darcus0esp435-sketch/Aetherium.mobs-levels-
+    platforms: [empty]
+    integration: blocked-empty-repository
+  - id: aetherium:visual2-extension
+    repository: darcus0esp435-sketch/AETHERIUM-VISUAL2-EXTENSION
+    platforms: [empty]
+    integration: blocked-empty-repository
+
+  # Yuri: explicit exception; only Skill-Forge is in scope.
+  - id: aetherium:skill-forge
+    repository: yurizulag-pixel/Skill-Forge
+    platforms: [paper]
+    integration: skillbar-only
+    scope: only-yuri-repository-authorized
 resources:
   - id: aetherium:worlds-resource-pack
     repository: alcusero2003/AETHERIUM-WORLDS
