@@ -13,19 +13,26 @@ Centro de conexión modular del ecosistema AETHERIUM para Minecraft Java 1.21.4,
 CORE coordina los módulos; no absorbe sus sistemas de juego. Cada proyecto conserva sus propias funciones y su autoridad.
 
 ## Proyectos conectables
+
 | Proyecto | Plataforma | ID de módulo |
 |---|---|---|
-| AETHERIUM-WORLDS | Paper | `aetherium:worlds` |
+| AETHERIUM-WORLDS | Paper + Fabric | `aetherium:worlds` |
 | AETHERIUM-MOTD | Paper | `aetherium:motd` |
 | AETHERIUM-CHARACTERS | Paper | `aetherium:characters` |
 | AETHERIUM NPC LIFE | Paper | `aetherium:npc-life` |
 | AETHERIUM-ENTIDADES | Paper + Fabric | `aetherium:entities` |
-| AETHERIUM-VISUALS | Fabric client | `aetherium:visuals` |
+| AETHERIUM-VISUAL (nuevo) | Fabric client | `aetherium:visuals` |
 | AETHERIUM-3D | Fabric client | `aetherium:threed` |
 | AETHERIUM-AI | Paper service | `aetherium:ai` |
-| AETHERIUM-WORLDS Resource Pack | Resource pack | metadatos pasivos |
+| AETHERIUM-ECONOMY-AC | Paper | `aetherium:economy` |
+| AETHERIUM-DIVINIDADES | Paper | `aetherium:divinities` |
+| AETHERIUM-GRIETAS | Paper | `aetherium:rifts` |
+| AETHERIUM-PORTALES-DEL-MUNDO | Paper | `aetherium:portals` |
+| AETHERIUM-CIVILIZATIONS | Paper | `aetherium:civilizations` |
+| AETHERIUM-solo-leveling | Paper | `aetherium:solo-leveling` |
+| Skill-Forge (Yuri; único repositorio autorizado) | Paper | `aetherium:skill-forge` |
 
-El catálogo completo está en `aetherium-ecosystem.yml`. La presencia en el catálogo identifica un módulo objetivo; solo se considera conectado en runtime cuando su adaptador se registra correctamente.
+El catálogo completo está en `aetherium-ecosystem.yml`. La presencia en el catálogo identifica un módulo objetivo; solo se considera conectado en runtime cuando su adaptador se registra correctamente. Los repositorios vacíos o con plataforma no verificada permanecen marcados como pendientes.
 
 ## Integración Paper
 Los plugins de módulo detectan CORE de forma opcional, obtienen `ModuleRegistry` desde Bukkit ServicesManager, registran un `AetheriumModule` y lo desregistran al apagarse. CORE expone el registro a través de `ModuleRegistry`; el ciclo de vida valida dependencias y evita ciclos. Los módulos siguen funcionando en modo independiente si CORE no está instalado.
