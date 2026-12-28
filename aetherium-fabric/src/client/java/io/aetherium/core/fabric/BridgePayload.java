@@ -3,11 +3,11 @@ package io.aetherium.core.fabric;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Fabric transport wrapper for the platform-neutral AETHERIUM packet bytes. */
 public record BridgePayload(byte[] bytes) implements CustomPacketPayload {
-    public static final Type<BridgePayload> ID = new Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", "main"));
+    public static final Type<BridgePayload> ID = new Type<>(Identifier.fromNamespaceAndPath("aetherium", "main"));
     public static final int MAX_BYTES = 16_393;
     public static final StreamCodec<RegistryFriendlyByteBuf, BridgePayload> CODEC =
             StreamCodec.ofMember(BridgePayload::write, BridgePayload::new);
