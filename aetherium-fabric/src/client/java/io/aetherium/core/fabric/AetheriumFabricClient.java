@@ -40,8 +40,8 @@ public final class AetheriumFabricClient implements ClientModInitializer {
                 java.util.logging.Logger.getLogger("AETHERIUM-Fabric"));
         moduleManager.enableAll();
 
-        PayloadTypeRegistry.playC2S().register(BridgePayload.ID, BridgePayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(BridgePayload.ID, BridgePayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(BridgePayload.ID, BridgePayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(BridgePayload.ID, BridgePayload.CODEC);
 
         ClientPlayNetworking.registerGlobalReceiver(BridgePayload.ID, (payload, context) -> {
             try {
