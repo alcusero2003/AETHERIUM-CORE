@@ -1,6 +1,6 @@
 # AETHERIUM-CORE 0.4.0
 
-Centro de conexi처n modular del ecosistema AETHERIUM para Minecraft Java 1.21.4, Paper, Fabric y Java 21.
+Centro de conexi처n modular del ecosistema AETHERIUM para Minecraft Java 26.4.1, Paper, Fabric y Java 25.
 
 ## Responsabilidades
 - Registro y ciclo de vida de m처dulos Paper y Fabric.
@@ -60,7 +60,7 @@ Los mods cliente detectan el mod `aetherium` de forma opcional y registran su m�
 - IA analiza y recomienda; no ejecuta acciones sensibles sin autorizaci처n independiente.
 
 ## Compilaci처n
-Requiere JDK 21 y Gradle 8.12.1:
+Requiere JDK 25 y Gradle 8.12.1:
 
 ```bash
 gradle clean build verifyDistributables --no-daemon
