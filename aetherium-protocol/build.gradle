@@ -2,6 +2,7 @@ plugins { id "java-library" }
 dependencies {
     api project(":aetherium-api")
     testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
 }
 tasks.named("test") {
     useJUnitPlatform()
