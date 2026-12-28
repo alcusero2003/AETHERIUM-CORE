@@ -60,7 +60,7 @@ Los mods cliente detectan el mod `aetherium` de forma opcional y registran su m�
 - IA analiza y recomienda; no ejecuta acciones sensibles sin autorización independiente.
 
 ## Compilación
-Requiere JDK 25 y Gradle 8.12.1:
+Requiere JDK 25 y Gradle 9.9.4:
 
 ```bash
 gradle clean build verifyDistributables --no-daemon
