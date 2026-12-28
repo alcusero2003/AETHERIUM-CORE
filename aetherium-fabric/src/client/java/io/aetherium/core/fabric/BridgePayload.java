@@ -1,16 +1,16 @@
 package io.aetherium.core.fabric;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
 /** Fabric transport wrapper for the platform-neutral AETHERIUM packet bytes. */
-public record BridgePayload(byte[] bytes) implements CustomPayload {
-    public static final Id<BridgePayload> ID = new Id<>(Identifier.of("aetherium", "main"));
+public record BridgePayload(byte[] bytes) implements CustomPacketPayload {
+    public static final Type<BridgePayload> ID = new Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", "main"));
     public static final int MAX_BYTES = 16_393;
-    public static final PacketCodec<RegistryByteBuf, BridgePayload> CODEC =
-            PacketCodec.of(BridgePayload::write, BridgePayload::new);
+    public static final StreamCodec<RegistryFriendlyByteBuf, BridgePayload> CODEC =
+            StreamCodec.ofMember(BridgePayload::write, BridgePayload::new);
 
     public BridgePayload {
         if (bytes == null || bytes.length == 0 || bytes.length > MAX_BYTES) {
@@ -19,16 +19,16 @@ public record BridgePayload(byte[] bytes) implements CustomPayload {
         bytes = bytes.clone();
     }
 
-    private BridgePayload(RegistryByteBuf buffer) {
+    private BridgePayload(RegistryFriendlyByteBuf buffer) {
         this(readBytes(buffer));
     }
 
-    private void write(RegistryByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeVarInt(bytes.length);
         buffer.writeBytes(bytes);
     }
 
-    private static byte[] readBytes(RegistryByteBuf buffer) {
+    private static byte[] readBytes(RegistryFriendlyByteBuf buffer) {
         int length = buffer.readVarInt();
         if (length < 1 || length > MAX_BYTES || length > buffer.readableBytes()) {
             throw new IllegalArgumentException("Invalid AETHERIUM bridge payload length");
@@ -44,7 +44,7 @@ public record BridgePayload(byte[] bytes) implements CustomPayload {
     }
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return ID;
     }
 }
