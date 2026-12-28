@@ -27,11 +27,11 @@ subprojects {
 tasks.register("verifyDistributables") {
     group = "verification"
     description = "Checks that Paper and Fabric distributable JARs contain AETHERIUM shared libraries."
-    dependsOn(":aetherium-core-paper:jar", ":aetherium-fabric:remapJar", "verifyProjectManifest")
+    dependsOn(":aetherium-core-paper:jar", ":aetherium-fabric:jar", "verifyProjectManifest")
 
     doLast {
         def paperJar = project(":aetherium-core-paper").tasks.named("jar").get().archiveFile.get().asFile
-        def fabricJar = project(":aetherium-fabric").tasks.named("remapJar").get().archiveFile.get().asFile
+        def fabricJar = project(":aetherium-fabric").tasks.named("jar").get().archiveFile.get().asFile
 
         if (!paperJar.isFile()) {
             throw new GradleException("Paper distributable JAR was not produced: ${paperJar}")
